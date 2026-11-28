@@ -1,0 +1,1634 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06070b">
+<title>Flash Battle</title>
+<script src="https://telegram.org/js/telegram-web-app.js" async onerror="void 0"></script>
+<script src="/static/minilottie.js"></script>
+<style>
+:root{
+  --bg:#06070b; --card:#0f121a; --card2:#151926; --line:rgba(255,255,255,.08); --txt:#f3f5fb; --mut:#7c859b;
+  --acc:#e9eefc; --acc2:#5ee7ff; --gold:#ffc933; --ok:#2ee59d; --bad:#ff5d6c;
+  --common:#9aa4b2; --rare:#4c8dff; --epic:#b06bff; --legend:#ffa726; --mythic:#ff4d5e;
+  --nav:70px; --head:58px; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:15px/1.35 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px 340px at 85% -60px,rgba(94,231,255,.10),transparent 70%),radial-gradient(520px 320px at -10% 38%,rgba(176,107,255,.08),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+.app{max-width:560px;margin:0 auto;height:100%;position:relative;display:flex;flex-direction:column;z-index:1}
+.st{width:1em;height:1em;vertical-align:-.12em;flex:none}
+.gold{color:var(--gold)}
+.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.28em;object-fit:contain;flex:none;max-width:none}
+.btn .ic,.pill .ic,.tab .ic{width:1.25em;height:1.25em}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc);vertical-align:.06em;margin-right:2px}
+.title .ic{width:1.3em;height:1.3em}
+.pos .ic{width:26px;height:26px;vertical-align:middle}
+
+/* header */
+header{height:calc(var(--head) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:10px;flex:none;z-index:5;
+  background:rgba(6,7,11,.96);border-bottom:1px solid var(--line)}
+.ib{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.logo{display:flex;align-items:center}
+.logo img{height:36px;width:auto;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+.sp{flex:1}
+.bal{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:22px;padding:4px 4px 4px 11px;font-weight:800}
+.bal .plus{width:28px;height:28px;border-radius:50%;background:linear-gradient(#fff,#b9c4e0);color:#06070b;display:grid;place-items:center;font-size:19px;line-height:1;font-weight:900}
+.ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e9eefc,#7c8bb5);color:#06070b;display:grid;place-items:center;font-weight:900}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 12px calc(var(--nav) + 30px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+h2{font-size:15px;margin:24px 2px 10px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;letter-spacing:1.4px;font-weight:900;font-style:italic}
+h2 small{font-size:12px;color:var(--mut);text-transform:none;font-weight:600;letter-spacing:0;font-style:normal}
+.title{text-align:center;font-size:22px;font-weight:900;font-style:italic;letter-spacing:.5px;margin:4px 0 14px;
+  background:linear-gradient(#fff,#98a3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;height:var(--nav);
+  display:grid;grid-template-columns:repeat(5,1fr);background:rgba(14,17,26,.97);border:1px solid var(--line);border-radius:26px;z-index:6;
+  box-shadow:0 14px 40px rgba(0,0,0,.6)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--mut);font-weight:700;letter-spacing:.3px;transition:color .2s}
+nav button svg{width:23px;height:23px}
+nav button.on{color:#fff}
+nav button.on:not(.mid) svg{filter:drop-shadow(0 0 8px rgba(94,231,255,.8))}
+nav button.mid .circ{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#fff,#aab6d8);display:grid;place-items:center;
+  margin-top:-30px;box-shadow:0 8px 26px rgba(160,190,255,.4);border:4px solid var(--bg);color:#06070b}
+nav button.mid{color:var(--mut)}nav button.mid.on{color:#fff}
+
+/* cards */
+.banners{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px;scrollbar-width:none}
+.banners::-webkit-scrollbar{display:none}
+.bn{flex:0 0 86%;scroll-snap-align:center;border-radius:22px;padding:16px;min-height:140px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.bn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{40%,100%{transform:translateX(120%)}}
+.bn h3{margin:0 0 4px;font-size:20px;line-height:1.1;font-weight:900;font-style:italic;max-width:70%}
+.bn p{margin:0 0 12px;font-size:12px;color:rgba(255,255,255,.78);max-width:68%}
+.bn .big .ic{width:104px;height:104px;vertical-align:top}
+.bn .big{position:absolute;right:-6px;bottom:-12px;font-size:92px;opacity:.95;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.b1{background:linear-gradient(125deg,#0b3b5c,#0a1f3d 60%,#111a38)}
+.b2{background:linear-gradient(125deg,#3a1766,#1d1245 60%,#101230)}
+.b3{background:linear-gradient(125deg,#5a3410,#2d1a12 60%,#1a1210)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:14px;font-weight:800;background:linear-gradient(#fff,#c3ccE6);color:#06070b;min-height:44px;transition:transform .1s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.w{background:#fff;color:#0b1020}.btn.g{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt)}
+.btn.ok{background:linear-gradient(#2ee59d,#0f9f6e);color:#02150d}.btn.bad{background:linear-gradient(#ff6b78,#d62e44);color:#fff}
+.btn.gd{background:linear-gradient(#ffd75a,#f59e0b);color:#2b1d02;box-shadow:0 8px 24px rgba(245,158,11,.28)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:11px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.case{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:8px 8px 12px;border-radius:20px;position:relative;
+  background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);transition:transform .15s}
+.case:active{transform:scale(.97)}
+.case .ci{width:100%;aspect-ratio:1;border-radius:15px;overflow:hidden;position:relative;background:#0a0c12}
+.case .ci img{width:100%;height:100%;object-fit:cover}
+.case .nm{font-weight:800;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:800;font-size:14px}
+.pill.free{color:var(--ok);border-color:rgba(46,229,157,.3)}
+.badge{position:absolute;top:6px;right:6px;background:linear-gradient(#2ee59d,#0f9f6e);color:#02150d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:9px;text-transform:uppercase}
+.timer{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(0,0,0,.72);border-radius:12px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.panel{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.mut{color:var(--mut)}.c{text-align:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap;color:var(--mut)}
+.tab.on{background:#fff;border-color:#fff;color:#06070b}
+
+/* items */
+.it{position:relative;border-radius:16px;background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);padding:6px 6px 8px;text-align:center;overflow:hidden}
+.it::before{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--rc) 38%,transparent),transparent 70%);pointer-events:none}
+.it::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:var(--rc);box-shadow:0 0 10px var(--rc);border-radius:2px}
+.it img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;position:relative}
+.it .n{font-size:12px;font-weight:700;margin:5px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.it .v{font-size:12px;color:var(--gold);font-weight:800;position:relative}
+.it .q{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.75);border-radius:8px;padding:1px 7px;font-size:11px;font-weight:800;z-index:1}
+.it.sel{outline:2px solid #fff;outline-offset:-2px}
+.it .ch{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);border-radius:8px;padding:1px 6px;font-size:11px;font-weight:800;color:var(--acc2);z-index:1}
+.r-common{--rc:var(--common)}.r-rare{--rc:var(--rare)}.r-epic{--rc:var(--epic)}.r-legend{--rc:var(--legend)}.r-mythic{--rc:var(--mythic)}
+.tag{display:inline-block;padding:2px 9px;border-radius:9px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--rc) 22%,transparent);color:var(--rc)}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(2,3,6,.92);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:linear-gradient(#12151f,#0a0c12);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:16px 14px calc(18px + env(safe-area-inset-bottom));animation:up .22s}
+.sheet h3{margin:2px 0 12px;font-size:18px;text-align:center;font-style:italic}
+.grab{width:42px;height:4px;border-radius:3px;background:rgba(255,255,255,.18);margin:-6px auto 12px}
+.page{position:fixed;inset:0;z-index:12;background:var(--bg);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 30px}
+.page .in{max-width:560px;margin:0 auto}
+.back{display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:700;margin-bottom:8px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:rgba(24,28,44,.96);backdrop-filter:blur(10px);border:1px solid var(--line);
+  padding:10px 16px;border-radius:16px;font-weight:700;max-width:90%;text-align:center;box-shadow:0 10px 36px rgba(0,0,0,.6);animation:up .2s}
+.toast.bad{border-color:rgba(255,93,108,.5);background:rgba(44,16,22,.96)}.toast.ok{border-color:rgba(46,229,157,.45);background:rgba(10,38,28,.96)}
+
+/* case page */
+.hero{border-radius:24px;overflow:hidden;position:relative;aspect-ratio:1.4;display:grid;place-items:center;background:#0a0c12;border:1px solid var(--line)}
+.hero img{width:60%;filter:drop-shadow(0 14px 34px rgba(0,0,0,.7));position:relative;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(94,231,255,.28),transparent 65%)}
+.nsel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.nsel button{padding:10px 0;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:800}
+.nsel button.on{background:#fff;border-color:#fff;color:#06070b}
+.roul{position:relative;height:150px;overflow:hidden;border-radius:18px;background:#090b11;border:1px solid var(--line);margin:8px 0}
+.roul::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#090b11,transparent 22%,transparent 78%,#090b11)}
+.roul::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 16px var(--gold);z-index:2}
+.strip{display:flex;gap:8px;padding:10px 0;will-change:transform}
+.strip .it{flex:0 0 112px}
+.shine{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.rbig{width:62%;margin:6px auto;border-radius:22px;box-shadow:0 0 60px color-mix(in srgb,var(--rc) 70%,transparent)}
+
+/* upgrade */
+.slots{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:6px;margin-top:6px}
+.slot{aspect-ratio:1.25;border-radius:20px;background:linear-gradient(170deg,var(--card2),var(--card));border:1.5px dashed rgba(255,255,255,.16);display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;font-weight:800;padding:6px}
+.slot img{width:62%;border-radius:12px;margin:0 auto}
+.slot .q{font-size:38px;color:#3a4260}
+.slot small{display:block;color:var(--mut);font-size:11px;font-weight:600}
+.slot.filled{border-style:solid;border-color:rgba(255,255,255,.18)}
+.ring{position:relative;width:min(78vw,290px);aspect-ratio:1;margin:10px auto 6px;--ringc:var(--ok)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring .trk{fill:none;stroke:#1a1e2c;stroke-width:16}
+.ring .lose{fill:none;stroke:rgba(255,93,108,.22);stroke-width:16}
+.ring .win{fill:none;stroke:url(#wg);stroke-width:16;filter:drop-shadow(0 0 7px rgba(46,229,157,.55));transition:stroke-dasharray .5s}
+.ring .hole{fill:none;stroke:#ffc933;stroke-width:16;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 8px #ffc933)}
+.ring .hole.on{opacity:1}
+.ring .tk{fill:none;stroke:rgba(255,255,255,.14);stroke-width:5;stroke-dasharray:1.6 8.2}
+.ring .disc{fill:#090b11;stroke:rgba(255,255,255,.07)}
+.ring .ndl{transform-origin:130px 130px;transition:transform 4.4s cubic-bezier(.08,.62,.08,1)}
+.ring .arw{fill:#fff;filter:drop-shadow(0 0 6px #fff);animation:bob 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(3px)}}
+.ring.spin .arw{animation:none}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:2px}
+.rc small{font-size:11px;letter-spacing:3px;color:var(--mut);font-weight:800}
+.rc b{font-size:clamp(32px,11vw,46px);font-weight:900;font-style:italic;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.rc span{font-size:12px;color:var(--acc2);font-weight:800;margin-top:2px}
+.rq{position:absolute;inset:0;z-index:4;opacity:0;transition:opacity .5s;pointer-events:none;transform:rotate(calc(180deg + var(--hc,0)*1deg))}
+.rq span{position:absolute;left:50%;top:11.5%;width:9%;aspect-ratio:1;margin:-4.5% 0 0 -4.5%;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff1a8,#f59e0b);color:#4a2c00;font-weight:900;font-size:15px;box-shadow:0 0 14px #ffc933;
+  transform:rotate(calc(-180deg - var(--hc,0)*1deg));animation:qpulse 1s ease-in-out infinite}
+.rq.on{opacity:1}
+@keyframes qpulse{50%{box-shadow:0 0 26px #ffd84d;filter:brightness(1.15)}}
+.ring.spin .disc{stroke:rgba(255,255,255,.22)}
+.ring.fwin .win{filter:drop-shadow(0 0 16px #2ee59d)}.ring.fwin .rc b{color:var(--ok)}
+.ring.flose .rc b{color:var(--bad)}.ring.flose{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.legend{display:flex;justify-content:center;gap:14px;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mults{display:flex;gap:6px;margin-top:8px}.mults button{flex:1;padding:7px 0;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:800;font-size:12px}
+input[type=range]{width:100%;accent-color:#fff}
+input[type=text],input[type=number],select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;color:var(--txt);padding:10px 12px;font:inherit;min-height:44px}
+textarea{resize:vertical}
+select option{background:#12151f}
+.cslots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cs{aspect-ratio:1;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:20px;color:#3a4260;overflow:hidden}
+.cs img{width:100%;height:100%;object-fit:cover}
+
+.lb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);margin-bottom:6px}
+.lb .pos{width:26px;text-align:center;font-weight:900;color:var(--mut)}
+.lb.me{border-color:rgba(255,255,255,.4)}
+.big-n{font-size:26px;font-weight:900}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kv div{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:11px 12px}
+.kv small{display:block;color:var(--mut);font-size:12px}.kv b{font-size:17px}
+.pack{padding:14px 8px;border-radius:18px;background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);text-align:center;font-weight:900;font-size:20px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.pack small{color:var(--mut);font-size:12px;font-weight:600}
+.warn{background:#2a1d08;border:1px solid #6b4a0e;color:#ffd58a;border-radius:12px;padding:8px 12px;font-size:12px;margin-bottom:10px}
+.hide{display:none!important}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+
+/* admin */
+.adm h4{margin:16px 0 8px;font-size:12px;color:var(--acc2);text-transform:uppercase;letter-spacing:1.4px}
+.admh{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.admh b{font-size:20px;display:block;font-style:italic}.admh small{color:var(--mut)}
+.admlogo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#1d2640,#0d1220);border:1px solid var(--line)}
+.admlogo .ic{width:30px;height:30px}
+.statg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{display:flex;align-items:center;gap:10px;background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat .ic{width:32px;height:32px}.stat b{font-size:18px;display:block}.stat small{color:var(--mut);font-size:11px;line-height:1.2;display:block}
+.wdc{margin-bottom:8px}
+.st-pending{--rc:#f59e0b}.st-done{--rc:#2ee59d}.st-rejected{--rc:#ff5d6c}
+.adm-pl{width:100%;text-align:left}
+.pav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#e9eefc,#7c8bb5);color:#06070b;display:grid;place-items:center;font-weight:900;flex:0 0 36px}
+.adm .row{margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin:8px 0 2px}
+.bars div{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--acc2),rgba(94,231,255,.25));min-height:3px;position:relative}
+.bars.g div{background:linear-gradient(var(--gold),rgba(255,201,51,.25))}
+.bars div span{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:9px;color:var(--mut);font-weight:700}
+.barl{display:flex;gap:6px;font-size:10px;color:var(--mut);text-align:center}.barl span{flex:1}
+.setr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.setr:last-child{border:0}.setr>div{flex:1}.setr b{display:block;font-size:14px}.setr small{color:var(--mut);font-size:11px}
+.setr input{width:92px;flex:none;text-align:center;min-height:38px;padding:6px}
+.mini{font-size:12px;color:var(--mut)}
+.rwrap{position:relative;overflow:hidden;border-radius:16px;background:#0b0e16;border:1px solid var(--line);margin:8px 0;padding:5px 0}
+.rstrip{display:flex;will-change:transform}
+.rt{flex:0 0 auto;margin:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;background:#151927;border-bottom:3px solid var(--rc,#555);position:relative;overflow:hidden;text-align:center}
+.rt img{object-fit:contain}.rt .n{font-size:10px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt .v{font-size:11px;font-weight:800}
+.rmark{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#ffd84d;box-shadow:0 0 10px #ffd84d;z-index:2;pointer-events:none}
+.rt.hit{background:linear-gradient(#6b4d00,#2e2200);box-shadow:0 0 22px #ffc933,inset 0 0 0 2px #ffd84d;animation:hitpop .45s}
+.rt.hit2{box-shadow:inset 0 0 0 2px var(--rc,#888);animation:hitpop .3s}
+.rtop{position:absolute;top:0;left:0;right:0;z-index:1;font-size:9px;font-weight:900;letter-spacing:.6px;color:#1a1200;background:linear-gradient(90deg,#ffb800,#ffe27a,#ffb800);padding:2px 0}
+@keyframes hitpop{0%{transform:scale(.9)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.feed{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.feed::-webkit-scrollbar{display:none}
+.fd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:#12151f;border:1px solid var(--line);min-width:170px}
+.fd img{width:38px;height:38px;object-fit:contain;border-radius:8px;background:#0b0e16}.fd div{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.fd small{font-size:10px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}.fd b{font-size:12px}.fd .gold{font-size:11px;font-weight:800}
+.fd.top{border-color:#ffc933;background:linear-gradient(#3a2b00,#171208);box-shadow:0 0 12px #ffc93355}
+.xclose{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;z-index:3}.sheet{position:relative}
+.rwrap{contain:layout paint}.rstrip{backface-visibility:hidden;transform:translateZ(0)}.rt{contain:layout paint}
+
+/* ===== v3.9.3: оформление и плавность ===== */
+/* лаги: убраны бесконечные анимации и тяжёлые фильтры (drop-shadow/blur перерисовываются каждый кадр) */
+.hero img{filter:none;animation:none}
+.bn .big{filter:none}
+.bn::after{animation:sheen 5s ease-in-out 2}
+nav button.on:not(.mid) svg{filter:none;color:var(--acc2)}
+.logo img{filter:none}
+.toast{backdrop-filter:none;-webkit-backdrop-filter:none}
+.ring .arw{filter:none}
+@keyframes qpulse{50%{box-shadow:0 0 22px #ffd84d}}
+.it{contain:layout paint}
+/* оформление */
+:root{--card:#0e1220;--card2:#171c30;--line:rgba(255,255,255,.09)}
+body::before{background:radial-gradient(620px 360px at 88% -70px,rgba(94,231,255,.16),transparent 70%),radial-gradient(560px 360px at -12% 40%,rgba(176,107,255,.13),transparent 70%),radial-gradient(500px 300px at 60% 110%,rgba(255,167,38,.07),transparent 70%)}
+header{background:linear-gradient(#0b0e18,#06070b);border-bottom:1px solid rgba(255,255,255,.07)}
+.bal{background:linear-gradient(#1a2036,#10141f);border-color:rgba(255,201,51,.28)}
+.bal .plus{background:linear-gradient(#ffd75a,#f59e0b);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+nav{background:linear-gradient(#161b2d,#0d101b);border-color:rgba(255,255,255,.1)}
+nav button.on{color:var(--acc2)}
+nav button.mid .circ{background:linear-gradient(145deg,#8be9ff,#4c8dff);box-shadow:0 8px 24px rgba(76,141,255,.5)}
+.case{background:linear-gradient(170deg,#1b2140,#0d1120);border:1px solid rgba(140,160,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.case .ci{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.case .nm{letter-spacing:.2px}
+.pill{background:linear-gradient(#232a45,#171c30);border-color:rgba(255,201,51,.25);color:#ffe08a}
+.panel{background:linear-gradient(170deg,#1a1f36,#0e1220);border-color:rgba(140,160,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.it{background:linear-gradient(170deg,#1b2038,#0d111e);border-color:rgba(255,255,255,.1);border-radius:18px}
+.it::before{height:70%;background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--rc) 48%,transparent),transparent 72%)}
+.btn{background:linear-gradient(#ffffff,#cfd8f2);box-shadow:0 4px 14px rgba(160,190,255,.18);font-weight:900}
+.btn.g{background:linear-gradient(#222843,#171c30);box-shadow:none}
+.btn.gd{background:linear-gradient(#ffe27a,#f59e0b)}
+.tab{background:linear-gradient(#1d2339,#131827)}
+.tab.on{background:linear-gradient(#8be9ff,#4c8dff);border-color:transparent;color:#04101f}
+.sheet{background:linear-gradient(#171c30,#0a0d17);border-color:rgba(140,160,255,.2)}
+.ov{background:rgba(2,3,8,.88)}
+h2{background:linear-gradient(90deg,#fff,#9fb0e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2 small{-webkit-text-fill-color:var(--mut)}
+.lb{background:linear-gradient(170deg,#181d33,#0f1322);border:1px solid rgba(255,255,255,.07);border-radius:16px}
+.rt{background:linear-gradient(170deg,#1b2038,#10131f)}
+.nftsw{box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.18)!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="/assets/vendor/lottie.min.js" async onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js';document.head.appendChild(s)"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="star" viewBox="0 0 24 24"><path fill="#ffc933" d="M12 2.3l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.2 6.1 20.5l1.2-6.6L2.4 9.3l6.7-.9z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 11l6-6 6 6M6 19l6-6 6 6"/></symbol>
+  <symbol id="i-craft" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l7-7"/></g></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6v9.6"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="8.5" width="17" height="4"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C9 8.5 7 7.5 7 6c0-2 3-2 5 2.5 2-4.5 5-4.5 5-2.5 0 1.500-2 2.500-5 2.500z"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.500-6s6 2 6.500 6M17 4.500a3.500 3.500 0 010 7M18.500 14.500c1.700.8 2.700 2.700 3 5.500"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 6.500h16M4 12h16M4 17.500h10"/></symbol>
+</svg>
+<div class="app">
+  <header>
+    <button class="ib" data-act="menu"><svg width="22" height="22"><use href="#i-menu"/></svg></button>
+    <div class="logo"><img src="/assets/logo_wm.png" alt="Flash Battle"></div>
+    <div class="sp"></div>
+    <div class="bal"><svg class="st"><use href="#star"/></svg><span id="bal">0</span><button class="plus" data-act="topup">+</button></div>
+    <button class="ava" id="ava" data-act="tab" data-t="profile">?</button>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="layer"></div>
+
+<script>
+"use strict";
+let TG = null;
+function tgInit() {   // скрипт Telegram грузится асинхронно: страница не ждёт его
+  TG = window.Telegram && window.Telegram.WebApp;
+  try { if (TG) { TG.ready(); TG.expand(); TG.setHeaderColor && TG.setHeaderColor("#06070b"); TG.setBackgroundColor && TG.setBackgroundColor("#06070b"); } } catch (e) {}
+}
+tgInit(); window.addEventListener("load", tgInit);
+
+const qs = new URLSearchParams(location.search);
+const AUTH = (() => {
+  let a = { u: qs.get("u"), s: qs.get("s"), n: qs.get("n") };
+  try {
+    if (a.u && a.s) sessionStorage.setItem("fb_auth", JSON.stringify(a));
+    else a = JSON.parse(sessionStorage.getItem("fb_auth") || "{}");
+  } catch (e) {}
+  return a;
+})();
+
+function guardCat(c) {   // неизвестный предмет (старый инвентарь/вывод) не должен ронять интерфейс
+  const F = { n: "Предмет", r: "common", v: 0, c: "", img: "/assets/gifts/common.jpg" };
+  c.items = new Proxy(c.items, { get: (t, k) => (typeof k === "symbol" || k in t ? t[k] : F) });
+  return c;
+}
+let CAT = null, S = null, tab = "cases", pageStack = [];
+let up = { src: {}, add: 0, target: null };
+let cr = { src: {} };
+let invFilter = "all";
+let collapsed = {};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const star = '<svg class="st"><use href="#star"/></svg>';
+const price = (n) => `${star} ${fmt(n)}`;
+const RN = () => Object.fromEntries(CAT.rarities.map((r) => [r.k, r]));
+
+const SAFE = new Set(["/api/catalog", "/api/state", "/api/feed", "/api/contests", "/api/top", "/api/nft_stock", "/api/nft_my", "/api/withdrawals"]);
+async function api(path, body) {
+  // Запросы чтения повторяются сами (туннель иногда рвёт соединение). Действия (открыть кейс, вывод, апгрейд) не повторяются:
+  // повтор мог бы списать дважды.
+  const tries = SAFE.has(path) ? 3 : 1;
+  for (let k = 0; k < tries; k++) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), SAFE.has(path) ? 15000 : 30000);
+    try {
+      const r = await fetch(path, {
+        method: "POST", signal: ac.signal,
+        headers: { "Content-Type": "application/json", "X-U": AUTH.u || "", "X-S": AUTH.s || "", "X-N": encodeURIComponent(AUTH.n || "") },
+        body: JSON.stringify(body || {}),
+      });
+      clearTimeout(tm);
+      return await r.json();
+    } catch (e) {
+      clearTimeout(tm);
+      if (k + 1 < tries) await new Promise((ok) => setTimeout(ok, 700 * (k + 1)));
+    }
+  }
+  return { ok: false, error: "Нет связи с сервером. Проверь интернет и попробуй ещё раз" };
+}
+
+function toast(text, kind) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = document.createElement("div");
+  t.className = "toast " + (kind || "");
+  t.innerHTML = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\{(\w+)\}/g, (m, n) => `<img class='ic' src='/assets/icons/${n}.png' alt=''>`);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ---------- items ----------
+function itemTile(id, o = {}) {
+  const it = CAT.items[id];
+  return `<div class="it r-${it.r} ${o.sel ? "sel" : ""}" data-act="${o.act || ""}" data-id="${id}">
+    ${o.qty ? `<span class="q">×${o.qty}</span>` : ""}${o.chance ? `<span class="ch">${o.chance}</span>` : ""}
+    <img src="${it.img}" alt="" loading="lazy"><div class="n">${esc(it.n)}</div><div class="v">${price(it.v)}</div></div>`;
+}
+
+// ---------- screens ----------
+function bannerHTML() {
+  const b = S.bonus;
+  return `<div class="banners">
+    <div class="bn b1"><h3>Ежедневный бонус</h3><p>${b.ok ? "Забирай <img class='ic' src='/assets/icons/star.png' alt=''> каждый день: серия растёт" : "Следующий бонус через <span data-end='" + (Date.now() / 1000 + b.wait) + "'></span>"}</p>
+      <button class="btn w" data-act="bonus" ${b.ok ? "" : "disabled"}>${b.ok ? "Забрать бонус" : "Уже получен"}</button><div class="big"><img class='ic' src='/assets/icons/gift.png' alt=''></div></div>
+    <div class="bn b2"><h3>Пополни <img class='ic' src='/assets/icons/star.png' alt=''> звёздами</h3><p>Оплата Flashgram Stars: бот пришлёт счёт в чат</p>
+      <button class="btn w" data-act="topup">Пополнить</button><div class="big"><img class='ic' src='/assets/icons/star.png' alt=''></div></div>
+    <div class="bn b3"><h3>Промокод FLASH50</h3><p>Введи в профиле и получи +50 <img class='ic' src='/assets/icons/star.png' alt=''> бесплатно</p>
+      <button class="btn w" data-act="promo">Ввести код</button><div class="big"><img class='ic' src='/assets/icons/ticket.png' alt=''></div></div></div>`;
+}
+
+function caseCard(c) {
+  let right = "";
+  if (c.price === 0) {
+    const f = S.free[c.id];
+    right = f && f.ok ? '<span class="pill free">Бесплатно</span>' : '<span class="pill">' + (c.id === "welcome" ? "Получен" : "Скоро") + "</span>";
+  } else right = `<span class="pill">${price(c.price)}</span>`;
+  return `<button class="case" data-act="case" data-id="${c.id}">
+    <div class="ci"><img src="${c.img}" alt="" loading="lazy">
+      ${c.badge ? `<span class="badge">${esc(c.badge)}</span>` : ""}
+      ${c.ends ? `<span class="timer">⏱ <span data-end="${c.ends}"></span></span>` : ""}</div>
+    <div class="nm">${esc(c.name)}</div>${right}</button>`;
+}
+
+const feedItem = (f) => { const it = CAT.items[f.item];
+  return `<div class="fd ${f.top ? "top" : ""}"><img src="${it.img}" alt=""><div><b>${esc((f.name || "Игрок").slice(0, 14))}</b><small>${esc(f.case_name || "")} · ${esc(it.n)}</small></div><span class="gold">${price(f.value)}</span></div>`; };
+const feedHTML = () => `<div class="feed" id="feed">${(S.feed || []).map(feedItem).join("") || '<div class="mut" style="padding:8px 12px;font-size:12px">Здесь появятся дропы игроков</div>'}</div>`;
+async function pollFeed() {
+  if (document.hidden || !S) return;
+  try { const r = await api("/api/feed"); if (r.ok && JSON.stringify(r.feed) !== JSON.stringify(S.feed)) { S.feed = r.feed; const el = $("#feed"); if (el) { const sx = el.scrollLeft; el.outerHTML = feedHTML(); const n = $("#feed"); if (n) n.scrollLeft = sx; scanImgs(); } } } catch (e) { /* сеть */ }
+}
+function screenCases() {
+  let h = feedHTML() + bannerHTML();
+  for (const [key, name] of CAT.cats) {
+    const list = CAT.cases.filter((c) => c.cat === key);
+    if (!list.length) continue;
+    const col = collapsed[key];
+    h += `<h2>${esc(name)}<small data-act="fold" data-id="${key}">${col ? "Развернуть ▾" : "Свернуть ▴"}</small></h2>`;
+    if (!col) h += `<div class="grid2">${list.map(caseCard).join("")}</div>`;
+  }
+  return h;
+}
+
+function screenProfile() {
+  const m = S.me, R = RN();
+  const inv = S.inv;
+  let h = `<div class="c" style="padding:6px 0 14px"><div class="ava" style="width:84px;height:84px;font-size:34px;margin:0 auto 10px">${esc((m.name || "?")[0].toUpperCase())}</div>
+    <div style="font-size:20px;font-weight:900">${esc(m.name || "Игрок")}</div><div class="mut" style="font-size:13px;margin:2px 0 10px">User ID: ${m.id} · v${CAT.ver || "старая"}</div>
+    <button class="btn sm" data-act="promo"><img class='ic' src='/assets/icons/ticket.png' alt=''> Промокод</button></div>
+    <div class="kv"><div><small>Баланс</small><b>${price(m.balance)}</b></div><div><small>Инвентарь на</small><b>${price(m.inv_value)}</b></div>
+    <div><small>Открыто кейсов</small><b>${m.opened}</b></div><div><small>Место в топе</small><b>#${m.place || "—"}</b></div></div>
+    <div class="row" style="margin:14px 0 4px"><button class="btn g" data-act="topup"><img class='ic' src='/assets/icons/star.png' alt=''> Пополнить</button><button class="btn g" data-act="wlist"><img class='ic' src='/assets/icons/upload.png' alt=''> Мои выводы</button></div>
+    <button class="btn" style="width:100%;margin:6px 0" data-act="sout"><img class='ic' src='/assets/icons/upload.png' alt=''> Вывести ⭐</button>
+    <h2>Инвентарь<small>${S.inv.reduce((a, x) => a + x.q, 0)} шт.</small></h2>
+    <div class="row" style="margin-bottom:10px"><button class="btn g sm" data-act="sellall" data-id="dupes" ${S.inv.length ? "" : "disabled"}>Продать повторки</button>
+      <button class="btn bad sm" data-act="sellall" data-id="all" ${inv.length ? "" : "disabled"}>Продать все</button></div>`;
+  h += inv.length ? `<div class="grid3">${inv.map((x) => itemTile(x.id, { act: "item", qty: x.q })).join("")}</div>`
+    : `<div class="empty">Тут пока пусто.<br>Открой кейс, чтобы получить предметы</div>`;
+  return h;
+}
+
+function stakeValue() {
+  return Object.entries(up.src).reduce((a, [i, q]) => a + CAT.items[i].v * q, 0) + up.add;
+}
+function upChance() {
+  if (!up.target) return 0;
+  const st = stakeValue(), tv = CAT.items[up.target].v;
+  return tv <= st ? 0 : Math.min(CAT.upg.max, (st / tv) * CAT.upg.rtp);
+}
+const RING_C = 2 * Math.PI * 100;
+let spinning = false;
+function screenUpgrade() {
+  const st = stakeValue(), ch = upChance();
+  const srcIds = Object.keys(up.src);
+  const cnt = Object.values(up.src).reduce((a, b) => a + b, 0);
+  const left = srcIds.length
+    ? `<img src="${CAT.items[srcIds[0]].img}" alt=""><small>${cnt > 1 ? "Предметов: " + cnt : esc(CAT.items[srcIds[0]].n)}${up.add ? `<br>+ ${price(up.add)}` : ""}</small>`
+    : `<div><div class="q">+</div><small>${up.add ? "Ставка: " + price(up.add) : "Твоя ставка"}</small></div>`;
+  const tg = up.target ? CAT.items[up.target] : null;
+  const right = tg ? `<img src="${tg.img}" alt=""><small>${esc(tg.n)}<br>${price(tg.v)}</small>` : `<div><div class="q">?</div><small>Цель</small></div>`;
+  const bal = S.me.balance;
+  const arc = Math.min(1, ch) * RING_C;
+  const mult = tg && st ? (tg.v / st).toFixed(2) : 0;
+  const ringHTML = `<div class="ring" id="ring">
+    <svg viewBox="0 0 260 260"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee59d"/><stop offset="1" stop-color="#5ee7ff"/></linearGradient></defs>
+      <circle class="disc" cx="130" cy="130" r="86"/><circle class="tk" cx="130" cy="130" r="92"/>
+      <circle class="trk" cx="130" cy="130" r="100"/><circle class="lose" cx="130" cy="130" r="100"/>
+      <circle class="win" id="rwin" cx="130" cy="130" r="100" stroke-dasharray="${arc} ${RING_C}" transform="rotate(90 130 130)"/>
+      <circle class="hole" id="rhole" cx="130" cy="130" r="100" stroke-dasharray="0 ${RING_C}" transform="rotate(90 130 130)"/>
+      <g class="ndl" id="rndl"><path class="arw" d="M130 241 L120 259 L140 259 Z"/></g></svg>
+    <div class="rq" id="rq"><span>?</span></div>
+    <div class="rc"><small>ШАНС</small><b id="rpct">${tg && ch > 0 ? (ch * 100).toFixed(2) + "%" : "—"}</b><span>${!tg ? "выбери цель" : !st ? "добавь ставку" : ch <= 0 ? "цель дешевле ставки" : "×" + mult}</span></div></div>`;
+  return `<div class="title">Апгрейд</div>${ringHTML}
+    <div class="legend"><span><i style="background:var(--ok)"></i>Успех</span><span><i style="background:rgba(255,93,108,.5)"></i>Проигрыш</span><span><i style="background:var(--gold)"></i>Секрет</span></div>
+    <div class="slots"><button class="slot ${srcIds.length ? "filled" : ""}" data-act="upsrc">${left}</button><div class="c mut" style="font-size:22px">»</div><button class="slot ${tg ? "filled r-" + tg.r : ""}" data-act="uptgt">${right}</button></div>
+    <div class="panel" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Добавить с баланса</b><span>${price(up.add)} <span class="mut">из ${fmt(bal)}</span></span></div>
+      <input type="range" id="addr" min="0" max="${bal}" step="1" value="${Math.min(up.add, bal)}">
+      <div class="mults">${[["0", 0], ["25%", .25], ["50%", .5], ["Всё", 1]].map(([n, p]) => `<button data-act="addpct" data-p="${p}">${n}</button>`).join("")}</div>
+      <div class="mut c" style="font-size:12px;margin-top:8px">Ставка: ${price(st)} · шанс = ставка ÷ цена цели × ${CAT.upg.rtp}</div></div>
+    <button class="btn gd" id="upbtn" style="width:100%;margin-top:12px;min-height:52px;font-size:17px" data-act="upgo" ${ch >= CAT.upg.min && !spinning ? "" : "disabled"}>Крутить <img class='ic' src='/assets/icons/upload.png' alt=''></button>
+    <div class="mut c" style="font-size:12px;margin-top:10px">${ch && ch < CAT.upg.min ? "Шанс слишком мал: выбери цель подешевле" : "Выбери предметы или добавь звёзды с баланса, затем цель"}</div>
+    <div class="c" style="font-size:12px;margin-top:6px;color:#e8b923">Иногда на кольце появляется золотая лунка «?». Попадёшь: секретный дроп от ×0.25 до ×3 цены цели (слабый дроп выпадает чаще топового)</div>`;
+}
+
+function crTotal() { return Object.entries(cr.src).reduce((a, [i, q]) => a + CAT.items[i].v * q, 0); }
+function crCount() { return Object.values(cr.src).reduce((a, b) => a + b, 0); }
+function screenCraft() {
+  const n = crCount(), tot = crTotal(), [mn, mx] = CAT.craft;
+  const flat = [];
+  for (const [i, q] of Object.entries(cr.src)) for (let k = 0; k < q; k++) flat.push(i);
+  let slots = "";
+  for (let k = 0; k < mx; k++) slots += `<div class="cs">${flat[k] ? `<img src="${CAT.items[flat[k]].img}" alt="">` : k + 1}</div>`;
+  return `<div class="title">Крафты</div>
+    <div class="cslots">${slots}</div>
+    <div class="panel" style="margin-top:12px"><div class="row" style="align-items:center;justify-content:space-between">
+      <div><div class="big-n">${price(tot)}</div><div class="mut" style="font-size:12px">Стоимость твоих подарков</div></div>
+      <button class="ib" data-act="crclear"><img class='ic' src='/assets/icons/trash.png' alt=''></button></div>
+      ${n ? `<div class="mut" style="font-size:12px;margin-top:8px">Результат: примерно ${price(tot * 0.5)} – ${price(tot * 1.5)}</div>` : ""}
+      <button class="btn ${n >= mn ? "gd" : "g"}" style="width:100%;margin-top:10px" data-act="crgo" ${n >= mn ? "" : "disabled"}>${n >= mn ? "Скрафтить" : "Нужно ещё " + (mn - n) + " " + (mn - n === 1 ? "подарок" : "подарка")}</button></div>
+    <button class="btn g" style="width:100%;margin-top:12px" data-act="crpick">Добавить свой предмет</button>
+    <div class="mut c" style="font-size:12px;margin-top:10px">От ${mn} до ${mx} предметов превращаются в один случайный</div>`;
+}
+
+let CONTESTS = null, TOP = null;
+function screenContests() {
+  if (!CONTESTS) return '<div class="empty">Загрузка…</div>';
+  let h = `<div class="title">Конкурсы</div>`;
+  for (const c of CONTESTS.list) {
+    h += `<div class="panel" style="margin-bottom:10px;background:linear-gradient(120deg,#1b2a66,#4c1d95)"><div class="row" style="align-items:center">
+      <div style="flex:2"><div style="font-weight:900;font-size:17px">${esc(c.title)}</div>
+      <div style="margin:4px 0">Приз: <b>${price(c.prize)}</b></div>
+      <div class="mut" style="font-size:12px">⏱ <span data-end="${c.ends}"></span> · участников: ${c.players}</div></div>
+      <div style="flex:1;text-align:right"><button class="btn ${c.joined ? "ok" : "w"} sm" data-act="cjoin" data-id="${c.id}" ${c.joined ? "disabled" : ""}>${c.joined ? "Участвуешь <img class='ic' src='/assets/icons/check.png' alt=''>" : "Участвовать"}</button></div></div></div>`;
+  }
+  if (CONTESTS.winners.length) {
+    h += `<h2>Победители</h2>` + CONTESTS.winners.map((w) => `<div class="lb"><span><img class='ic' src='/assets/icons/trophy.png' alt=''></span><div style="flex:1"><b>${esc(w.winner_name)}</b><div class="mut" style="font-size:12px">${esc(w.title)}</div></div><b>${price(w.prize)}</b></div>`).join("");
+  }
+  return h;
+}
+
+function screenFriends() {
+  const link = S.ref_link;
+  let h = `<div class="title">Друзья</div>
+    <div class="panel"><div style="font-weight:800;margin-bottom:4px">Приглашай друзей</div>
+    <div class="mut" style="font-size:13px;margin-bottom:10px">За каждого друга: <b class="gold">+${CAT.ref_bonus} <img class='ic' src='/assets/icons/star.png' alt=''></b> тебе и ему. Приглашено: <b>${S.me.refs}</b></div>
+    <input type="text" readonly value="${esc(link)}" id="reflink">
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="copyref">Копировать</button><button class="btn g" data-act="shareref">Поделиться</button></div></div>
+    <h2>Лидерборд<small>Моё место: ${S.me.place || "—"}</small></h2>`;
+  if (!TOP) return h + '<div class="empty">Загрузка…</div>';
+  const medals = ["<img class='ic' src='/assets/icons/medal1.png' alt=''>", "<img class='ic' src='/assets/icons/medal2.png' alt=''>", "<img class='ic' src='/assets/icons/medal3.png' alt=''>"];
+  h += TOP.list.map((r, i) => `<div class="lb ${r.id === S.me.id ? "me" : ""}"><span class="pos">${medals[i] || i + 1}</span><b style="flex:1">${esc(r.name.slice(0, 18))}</b><b>${price(r.score)}</b></div>`).join("");
+  return h;
+}
+
+const SCREENS = { cases: screenCases, profile: screenProfile, upgrade: screenUpgrade, craft: screenCraft, contests: screenContests, friends: screenFriends };
+const NAV = [["upgrade", "Апгрейд", "i-up"], ["craft", "Крафты", "i-craft"], ["cases", "Кейсы", "i-box"], ["contests", "Конкурсы", "i-gift"], ["friends", "Друзья", "i-users"]];
+
+function renderNav() {
+  $("#nav").innerHTML = NAV.map(([k, n, ic]) => k === "cases"
+    ? `<button class="mid ${tab === k ? "on" : ""}" data-act="tab" data-t="${k}"><span class="circ"><svg width="26" height="26"><use href="#${ic}"/></svg></span>${n}</button>`
+    : `<button class="${tab === k ? "on" : ""}" data-act="tab" data-t="${k}"><svg><use href="#${ic}"/></svg>${n}</button>`).join("");
+}
+function renderHeader() {
+  $("#bal").textContent = fmt(S.me.balance);
+  $("#ava").textContent = ((S.me.name || AUTH.n || "?")[0] || "?").toUpperCase();
+}
+function render(keepScroll) {
+  if (!CAT || !S || spinning) return;
+  const m = $("#main"), y = m.scrollTop;
+  m.innerHTML = SCREENS[tab]();
+  if (keepScroll) m.scrollTop = y;
+  renderNav(); renderHeader(); tickTimers();
+  const r = $("#addr");
+  if (r) r.oninput = () => { up.add = +r.value; render(true); };
+}
+async function refresh(keep) { const s = await api("/api/state"); if (s.me) { S = s; render(keep); } }
+
+async function go(t) {
+  tab = t; render();
+  $("#main").scrollTop = 0;
+  if (t === "contests") { CONTESTS = null; render(); CONTESTS = await api("/api/contests"); render(true); }
+  if (t === "friends") { TOP = null; render(); TOP = await api("/api/top"); render(true); }
+}
+
+// ---------- timers ----------
+function fmtT(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const p = (x) => String(x).padStart(2, "0");
+  return d ? `${d}д ${h}ч` : `${p(h)}:${p(m)}:${p(s)}`;
+}
+function tickTimers() {
+  const now = Date.now() / 1000;
+  document.querySelectorAll("[data-end]").forEach((e) => (e.textContent = fmtT(+e.dataset.end - now)));
+}
+setInterval(tickTimers, 1000);
+
+// ---------- overlays ----------
+// ---------- анимированные NFT-подарки (Lottie) ----------
+const LOT = {}, POSTER = {};   // url анимации -> данные / картинка-превью
+const RCOLS = { common: "#9aa4b2", rare: "#3b82f6", epic: "#a855f7", legend: "#f59e0b", mythic: "#ef4444" };
+function applyPosters() {
+  if (!CAT) return;
+  for (const it of Object.values(CAT.items)) {
+    if (!it.l) continue;
+    if (!it.fb) it.fb = it.img;
+    if (POSTER[it.l]) it.img = POSTER[it.l];
+  }
+}
+const cloneJ = (d) => JSON.parse(JSON.stringify(d));
+// Рисуем в свой canvas точного размера: никакого devicePixelRatio ×3, поэтому не лагает.
+function mkAnim(cv, data, auto) {
+  const an = lottie.loadAnimation({ renderer: "canvas", loop: true, autoplay: !!auto, animationData: cloneJ(data),
+    rendererSettings: { context: cv.getContext("2d"), clearCanvas: true, preserveAspectRatio: "xMidYMid meet" } });
+  try { an.setSubframe(false); } catch (e) { /* старая версия */ }
+  return an;
+}
+function lottieWebPoster(data) {      // кадр, где нарисовано больше всего
+  return new Promise((ok, no) => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 300;
+    let a; const t = setTimeout(() => { try { a && a.destroy(); } catch (e) { /* */ } no("timeout"); }, 6000);
+    try {
+      a = mkAnim(cv, data, false);
+      a.addEventListener("DOMLoaded", () => {
+        try {
+          const tot = a.totalFrames || 1, probe = document.createElement("canvas"); probe.width = probe.height = 48;
+          const px = probe.getContext("2d", { willReadFrequently: true });
+          let best = Math.floor(tot * 0.4), bestN = -1;
+          for (const f of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
+            const fr = Math.floor(tot * f); a.goToAndStop(fr, true);
+            px.clearRect(0, 0, 48, 48); px.drawImage(cv, 0, 0, 48, 48);
+            const dd = px.getImageData(0, 0, 48, 48).data; let n = 0;
+            for (let i = 3; i < dd.length; i += 4) if (dd[i] > 24) n++;
+            if (n > bestN) { bestN = n; best = fr; }
+          }
+          a.goToAndStop(best, true); clearTimeout(t);
+          const keep = document.createElement("canvas"); keep.width = keep.height = 300; keep.getContext("2d").drawImage(cv, 0, 0);
+          try { a.destroy(); } catch (e) { /* */ }
+          ok(keep);
+        } catch (e) { clearTimeout(t); no(e); }
+      });
+      a.addEventListener("data_failed", () => { clearTimeout(t); no("data_failed"); });
+    } catch (e) { clearTimeout(t); no(e); }
+  });
+}
+// ---------- кэш превью (IndexedDB), предзагрузка и blob-ссылки ----------
+// Превью подарков рисуются один раз и лежат в IndexedDB: при следующем входе ничего не считается заново.
+// Ссылки blob: короткие, поэтому рулетка с десятками клеток не тащит мегабайты base64 в разметку.
+const IDB = (() => {
+  let db = null;
+  const open = () => db ? Promise.resolve(db) : new Promise((ok) => {
+    try {
+      const r = indexedDB.open("fb-cache", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("p");
+      r.onsuccess = () => { db = r.result; ok(db); };
+      r.onerror = () => ok(null);
+    } catch (e) { ok(null); }
+  });
+  return {
+    get: async (k) => { const d = await open(); if (!d) return null; return new Promise((ok) => { try { const q = d.transaction("p").objectStore("p").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); },
+    set: async (k, v) => { const d = await open(); if (!d) return; try { d.transaction("p", "readwrite").objectStore("p").put(v, k); } catch (e) { /* без кэша */ } },
+  };
+})();
+const KEEP = [];                               // декодированные картинки держим в памяти
+const toBlob = (cv, q) => new Promise((ok) => cv.toBlob((b) => ok(b), "image/jpeg", q));
+async function makePoster(it, data) {
+  let c = null;
+  if (window.lottie) { try { c = await lottieWebPoster(data); } catch (e) { c = null; } }
+  if (!c) { c = document.createElement("canvas"); c.width = c.height = 300; new MiniLottie(data, c).render(Math.floor(data.ip + (data.op - data.ip) * 0.4)); }
+  const out = document.createElement("canvas"); out.width = out.height = 360;
+  const x = out.getContext("2d");
+  x.fillStyle = "#06070b"; x.fillRect(0, 0, 360, 360);
+  const g = x.createRadialGradient(180, 200, 10, 180, 200, 230);
+  g.addColorStop(0, (RCOLS[it.r] || "#3b82f6") + "aa"); g.addColorStop(1, "#06070b00");
+  x.fillStyle = g; x.fillRect(0, 0, 360, 360);
+  x.drawImage(c, 30, 20, 300, 300);
+  return toBlob(out, 0.92);
+}
+const idle = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const PREP = new Map();      // уже идущие подготовки превью: один и тот же файл не грузим дважды
+function prepOne(it, before) {
+  if (PREP.has(it.l)) return PREP.get(it.l);
+  const pr = (async () => {
+    try {
+      if (!LOT[it.l]) { LOT[it.l] = await (await fetch(it.l)).json(); rebuildAnim(); scanImgs(); }
+      if (!POSTER[it.l]) {
+        const blob = await makePoster(it, LOT[it.l]);
+        if (blob) { IDB.set(`v3|${it.l}|${it.r}`, blob); POSTER[it.l] = URL.createObjectURL(blob); swapPostersBefore(before || BEFORE); }
+      }
+    } catch (e) { console.warn("lottie", it.l, e); }
+  })();
+  PREP.set(it.l, pr);
+  return pr;
+}
+let BEFORE = new Map();
+async function prepLottie(step, only) {
+  if (!CAT || !(window.MiniLottie || window.lottie)) return;
+  const seen = new Set();
+  const pool = only ? only.map((i) => CAT.items[i]) : Object.values(CAT.items);
+  const list = pool.filter((it) => it && it.l && !seen.has(it.l) && seen.add(it.l));
+  // 1) превью, которые уже лежат в памяти телефона (IndexedDB), подставляем сразу и без сети
+  for (const it of list) {
+    if (POSTER[it.l]) continue;
+    try { const blob = await IDB.get(`v3|${it.l}|${it.r}`); if (blob) POSTER[it.l] = URL.createObjectURL(blob); } catch (e) { /* нет кэша */ }
+  }
+  for (const it of Object.values(CAT.items)) if (it.l && !BEFORE.has(it.fb || it.img)) BEFORE.set(it.fb || it.img, it.l);
+  if (list.some((it) => POSTER[it.l])) swapPostersBefore(BEFORE);
+  // 2) остальное: скачать json, нарисовать превью, сохранить. Для кейса, который открыт сейчас, берём сразу по три штуки
+  const par = only ? 3 : 1;
+  let k = 0;
+  const w = async () => { while (k < list.length) { const it = list[k++]; await prepOne(it, BEFORE); if (step) step(); await idle(only ? 0 : 60); } };
+  await Promise.all(Array.from({ length: par }, w));
+  rebuildAnim(); scanImgs();
+}
+function swapPostersBefore(before) {
+  applyPosters(); rebuildAnim();
+  document.querySelectorAll("img").forEach((im) => { const l = before.get(im.getAttribute("src")); if (l && POSTER[l]) im.src = POSTER[l]; });
+  scanImgs();
+}
+async function videoPoster(url) {
+  return new Promise((ok) => {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    const t = setTimeout(() => ok(null), 8000);
+    v.onloadeddata = () => { v.currentTime = Math.min(0.2, (v.duration || 1) / 2); };
+    v.onseeked = async () => { try { const c = document.createElement("canvas"); c.width = c.height = 360; c.getContext("2d").drawImage(v, 0, 0, 360, 360); clearTimeout(t); ok(await toBlob(c, 0.9)); } catch (e) { ok(null); } };
+    v.onerror = () => { clearTimeout(t); ok(null); };
+  });
+}
+async function prepVideo(step) {
+  if (!CAT) return;
+  for (const it of Object.values(CAT.items)) {
+    if (!it.vid || POSTER[it.vid]) continue;
+    try {
+      const key = `v3|${it.vid}`;
+      let blob = await IDB.get(key);
+      if (!blob) { blob = await videoPoster(it.vid); if (blob) IDB.set(key, blob); }
+      if (blob) {
+        POSTER[it.vid] = URL.createObjectURL(blob);
+        if (!it.fb) it.fb = it.img;
+        if (/\/assets\/gifts\/[a-z]+\.jpg/.test(it.img)) { const old = it.fb; it.img = POSTER[it.vid]; document.querySelectorAll("img").forEach((im) => { if (im.getAttribute("src") === old) im.src = it.img; }); }
+      }
+    } catch (e) { console.warn("video", it.vid, e); }
+    if (step) step();
+    await idle(40);
+  }
+  rebuildAnim(); scanImgs();
+}
+// ---------- живые анимации в любом месте приложения ----------
+const ANIM = new Map(), LIVE = new Set(), WEB = new Set();
+const liveCount = () => [...LIVE].map((p) => p.el).concat([...WEB]).filter((e) => e._vis && e.isConnected).length;
+let loopOn = false, scanT = 0;
+function rebuildAnim() {
+  ANIM.clear();
+  if (!CAT) return;
+  for (const it of Object.values(CAT.items)) {
+    const k = it.l && LOT[it.l] ? "l" : it.vid ? "v" : null;
+    if (!k) continue;
+    for (const s of [it.img, it.fb]) if (s) ANIM.set(s, { k, it });
+  }
+}
+let SPIN = false;   // пока идёт рулетка, живые анимации на странице стоят: на слабых телефонах это главный источник лагов
+function animPause() {
+  SPIN = true;
+  WEB.forEach((e) => { try { if (e._anim) e._anim.pause(); } catch (x) { /* */ } });
+  document.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch (x) { /* */ } });
+}
+function animResume() {
+  SPIN = false;
+  WEB.forEach((e) => { try { if (e.isConnected && e._vis && e._anim) e._anim.play(); } catch (x) { /* */ } });
+  document.querySelectorAll("video").forEach((v) => { if (v.isConnected && v._vis) v.play().catch(() => {}); });
+  if (LIVE.size && !loopOn) { loopOn = true; requestAnimationFrame(tick); }
+  scanImgs();
+}
+function tick(now) {
+  if (SPIN) { requestAnimationFrame(tick); return; }
+  for (const p of LIVE) {
+    if (!p.el.isConnected) { LIVE.delete(p); continue; }
+    if (!p.el._vis || now - p.last < 45) continue;
+    p.last = now;
+    try { p.r(now); } catch (e) { LIVE.delete(p); }
+  }
+  if (LIVE.size) requestAnimationFrame(tick); else loopOn = false;
+}
+const IO = new IntersectionObserver((es) => {
+  for (const e of es) {
+    const el = e.target;
+    if (el.tagName === "IMG") { if (e.isIntersecting) convertImg(el); continue; }
+    el._vis = e.isIntersecting;
+    if (el.tagName === "VIDEO") { if (e.isIntersecting && !SPIN) el.play().catch(() => {}); else el.pause(); }
+    if (el._anim) { if (e.isIntersecting && !SPIN) el._anim.play(); else el._anim.pause(); }
+  }
+}, { rootMargin: "80px" });
+function convertImg(img) {
+  if (!img.isConnected || img.dataset.an) return;
+  const a = ANIM.get(img.getAttribute("src")); if (!a) return;
+  const r = img.getBoundingClientRect(); if (r.width < 8) return;
+  if (SPIN && !img.closest(".rt.hit, .rt.hit2")) return;     // во время рулетки оживает только выпавший предмет
+  if (!SPIN && liveCount() >= 6) return;
+  img.dataset.an = "1";
+  let el;
+  if (a.k === "l") {
+    el = document.createElement("canvas");
+    el.width = el.height = Math.max(96, Math.min(256, Math.round(r.width * Math.min(window.devicePixelRatio || 1, 2))));
+    let ok = false;
+    if (window.lottie) { try { el._anim = mkAnim(el, LOT[a.it.l], true); WEB.add(el); ok = true; } catch (e) { /* запасной плеер */ } }
+    if (!ok) {
+      try { const ml = new MiniLottie(LOT[a.it.l], el); ml.render(ml.ip); const t0 = performance.now(); LIVE.add({ el, t0, last: 0, r: (now) => ml.render(ml.ip + (((now - t0) / 1000) * ml.fr) % (ml.op - ml.ip)) }); if (!loopOn) { loopOn = true; requestAnimationFrame(tick); } } catch (e) { return; }
+    }
+  } else {
+    el = document.createElement("video"); el.src = a.it.vid; el.poster = img.src; el.muted = el.loop = el.playsInline = true; el.autoplay = true;
+  }
+  const cs = getComputedStyle(img);
+  el.className = img.className; el.style.cssText = img.getAttribute("style") || "";
+  el.style.width = r.width + "px"; el.style.height = r.height + "px"; el.style.borderRadius = cs.borderRadius; el.style.objectFit = "contain";
+  el._vis = true;
+  IO.unobserve(img); img.replaceWith(el); IO.observe(el);
+}
+function scanImgs() {
+  clearTimeout(scanT);
+  scanT = setTimeout(() => {
+    WEB.forEach((e) => { if (!e.isConnected) { try { e._anim.destroy(); } catch (x) { /* */ } WEB.delete(e); } });
+    document.querySelectorAll("img:not([data-an])").forEach((im) => { if (ANIM.has(im.getAttribute("src"))) IO.observe(im); });
+  }, 60);
+}
+new MutationObserver(scanImgs).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+
+function animateOv(o) {
+  if (!(window.MiniLottie || window.lottie) || !CAT) return;
+  o.querySelectorAll("img.rbig").forEach((img) => {
+    const src = img.getAttribute("src");
+    const it = Object.values(CAT.items).find((x) => x.l && LOT[x.l] && (x.img === src || x.fb === src));
+    if (!it) return;
+    const c = document.createElement("canvas");
+    c.width = c.height = 320; c.className = img.className;
+    c.style.cssText = (img.getAttribute("style") || "") + ";width:100%;max-width:240px;aspect-ratio:1;display:block;margin:0 auto;background:none";
+    img.replaceWith(c);                    // постер убран полностью: под анимацией ничего не просвечивает
+    if (window.lottie) { try { c._anim = mkAnim(c, LOT[it.l], true); return; } catch (e) { /* ниже запасной плеер */ } }
+    new MiniLottie(LOT[it.l], c).play();
+  });
+}
+
+// ---------- overlays ----------
+function overlay(html, cls) {
+  const o = document.createElement("div");
+  o.className = "ov";
+  o.innerHTML = `<div class="sheet ${cls || ""}">${html.includes('class="grab"') ? "" : '<div class="grab"></div>'}${html}</div>`;
+  o.addEventListener("click", (e) => { if (e.target === o) o.remove(); });
+  $("#layer").appendChild(o);
+  try { animateOv(o); } catch (e) { /* анимация необязательна */ }
+  return o;
+}
+function closeOv() { document.querySelectorAll("#layer .ov").forEach((o) => o.remove()); }
+
+function openPage(html) {
+  const p = document.createElement("div");
+  p.className = "page";
+  p.innerHTML = `<div class="in"><button class="back" data-act="back">‹ Назад</button>${html}</div>`;
+  $("#layer").appendChild(p);
+  pageStack.push(p);
+  return p;
+}
+function closePage() { const p = pageStack.pop(); if (p) p.remove(); }
+
+// ---------- case page ----------
+let curCase = null, curN = 1;
+function casePage(id) {
+  const c = CAT.cases.find((x) => x.id === id);
+  curCase = c; curN = 1;
+  const list = [...c.items].sort((a, b) => CAT.items[b].v - CAT.items[a].v);
+  const p = openPage(`<div class="hero"><img src="${c.img}" alt=""></div>
+    <div class="title" style="margin-top:12px">${esc(c.name)}</div>
+    <div id="cbuy"></div>
+    <div class="row" style="margin-top:10px"><button class="btn g" data-act="demo"><img class='ic' src='/assets/icons/game.png' alt=''> Демо</button></div>
+    <h2>Что внутри<small>отдача ≈ ${c.rtp}%</small></h2>
+    <div class="grid3">${list.map((i) => itemTile(i, { chance: c.chances[i] + "%" })).join("")}</div>`);
+  p.dataset.case = id;
+  renderBuy();
+  prepLottie(null, c.items).catch(() => {});      // превью предметов кейса готовятся первыми: лента рулетки сразу цветная
+}
+function renderBuy() {
+  const c = curCase, el = $("#cbuy");
+  if (!el) return;
+  if (c.price === 0) {
+    const f = S.free[c.id] || { ok: true };
+    el.innerHTML = f.ok ? `<button class="btn gd" style="width:100%" data-act="open" data-n="1"><img class='ic' src='/assets/icons/gift.png' alt=''> Забрать бесплатно</button>`
+      : `<button class="btn g" style="width:100%" disabled>${c.id === "daily" ? "<img class='ic' src='/assets/icons/clock.png' alt=''> Через " + fmtT(f.wait) : "Уже получен"}</button>`;
+  } else {
+    el.innerHTML = `<div class="nsel">${[1, 2, 3, 4, 5].map((n) => `<button class="${n === curN ? "on" : ""}" data-act="nsel" data-n="${n}">×${n}</button>`).join("")}</div>
+      <button class="btn gd" style="width:100%" data-act="open" data-n="${curN}">Открыть · ${price(c.price * curN)}</button>
+      <div class="mut c" style="font-size:12px;margin-top:6px">Твой баланс: ${price(S.me.balance)}</div>`;
+  }
+}
+
+function weightedPick(c) {
+  const r = Math.random() * 100; let a = 0;
+  for (const i of c.items) { a += c.chances[i]; if (r <= a) return i; }
+  return c.items[0];
+}
+// Рулетка: ×1…×5, у каждого кейса своя лента. Замедление -> перекат на соседнюю клетку -> дрожь -> резкий возврат на выпавший предмет.
+// Если предмет окупил кейс (стоимость ≥ цены), клетка вспыхивает золотом и получает метку «ТОП ДРОП».
+function rollMulti(c, drops, done) {
+  const n = drops.length;
+  const [TW, TH, IM] = n === 1 ? [112, 140, 78] : n === 2 ? [96, 100, 56] : n === 3 ? [88, 92, 50] : [80, 78, 44];
+  const GAP = 8, W = TW + GAP, N = 40;
+  const wins = drops.map(() => 31 + Math.floor(Math.random() * 4));
+  const rows = drops.map((d, k) => {
+    const ids = Array.from({ length: N }, (_, j) => (j === wins[k] ? d : weightedPick(c)));
+    return `<div class="rwrap" style="height:${TH + 10}px"><div class="rstrip">${ids.map((i) => { const it = CAT.items[i];
+      return `<div class="rt r-${it.r}" style="width:${TW}px;height:${TH}px"><img data-an="1" src="${it.img}" style="width:${IM}px;height:${IM}px" alt="">${n > 3 ? "" : `<div class="n">${esc(it.n)}</div>`}<div class="v">${price(it.v)}</div></div>`; }).join("")}</div><div class="rmark"></div></div>`;
+  });
+  window._rskip = false;
+  const o = overlay(`<h3>Открываем${n > 1 ? " ×" + n : ""}… <img class='ic' src='/assets/icons/sparkle.png' alt=''></h3>${rows.join("")}<button class="btn g" style="width:100%;margin-top:6px" data-act="rskip">Пропустить</button>`);
+  animPause();
+  const box = o.querySelector(".rwrap").clientWidth;
+  const st = [...o.querySelectorAll(".rstrip")].map((el, k) => ({ el, k, win: wins[k], c: wins[k] * W + GAP / 2 + TW / 2, dur: 4300 + k * 380, over: W * 0.6, fin: false }));
+  const set = (s, pos) => { s.el.style.transform = `translateX(${-(pos - box / 2)}px)`; };
+  const eo = (x) => 1 - Math.pow(1 - x, 4);
+  const hit = (s) => {
+    const tile = s.el.children[s.win], it = CAT.items[drops[s.k]];
+    const top = c.price > 0 && it.v >= c.price;
+    tile.classList.add(top ? "hit" : "hit2");
+    if (top) tile.insertAdjacentHTML("afterbegin", '<div class="rtop">ТОП ДРОП</div>');
+    const im = tile.querySelector("img"); if (im) { delete im.dataset.an; scanImgs(); }   // выпавший предмет оживает
+    try { const H = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback; if (H) top ? H.notificationOccurred("success") : H.impactOccurred("light"); } catch (e) { /* без вибро */ }
+  };
+  const t0 = performance.now();
+  function frame(now) {
+    if (!o.isConnected) { animResume(); return; }
+    const t = window._rskip ? 1e9 : now - t0;
+    let alive = 0;
+    for (const s of st) {
+      if (s.fin) continue;
+      if (t < s.dur) set(s, (s.c + s.over) * eo(t / s.dur));
+      else if (t < s.dur + 380) { const u = (t - s.dur) / 380; set(s, s.c + s.over + Math.sin(u * 30) * 3 * (1 - u)); }
+      else if (t < s.dur + 570) { const u = (t - s.dur - 380) / 190, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; set(s, s.c + s.over * (1 - e)); }
+      else { set(s, s.c); s.fin = true; hit(s); }
+      if (!s.fin) alive++;
+    }
+    if (alive) requestAnimationFrame(frame);
+    else setTimeout(() => { o.remove(); animResume(); done(); }, window._rskip ? 450 : 1200);
+  }
+  requestAnimationFrame(frame);
+}
+const roulette = (c, winner, done) => rollMulti(c, [winner], done);
+
+function resultSheet(drops, demo) {
+  const total = drops.reduce((a, i) => a + CAT.items[i].v, 0);
+  const best = drops.reduce((a, i) => (CAT.items[i].v > CAT.items[a].v ? i : a), drops[0]);
+  const R = RN(), b = CAT.items[best];
+  const counts = {}; drops.forEach((i) => (counts[i] = (counts[i] || 0) + 1));
+  window._drops = counts;
+  let h;
+  if (drops.length === 1) {
+    h = `<h3>${demo ? "Демо: выпало" : "Тебе выпало!"}</h3><div class="c r-${b.r}"><img class="rbig shine" src="${b.img}" alt="">
+      <div style="font-size:19px;font-weight:900">${esc(b.n)}</div>
+      <div class="big-n gold" style="margin:6px 0 12px">${price(b.v)}</div></div>`;
+  } else {
+    h = `<h3>Выпало ${drops.length} предметов</h3><div class="grid3">${Object.entries(counts).map(([i, q]) => itemTile(i, { qty: q })).join("")}</div>
+      <div class="c" style="margin:10px 0">Всего на <b class="gold">${price(total)}</b></div>`;
+  }
+  if (demo) h += `<div class="row"><button class="btn g" data-act="demo">Ещё раз</button><button class="btn" data-act="closeov">Закрыть</button></div>
+    <div class="mut c" style="font-size:12px;margin-top:8px">Демо: ничего не списано и не добавлено</div>`;
+  else {
+    h += drops.length === 1
+      ? `<div class="row"><button class="btn ok" data-act="sellres">Продать ${price(total)}</button></div>`
+      : `<button class="btn ok" style="width:100%" data-act="sellres">Продать всё · ${price(total)}</button>`;
+    h += `<div class="row" style="margin-top:8px"><button class="btn g" data-act="closeov">В инвентарь</button>${curCase && curCase.price ? `<button class="btn" data-act="again">Ещё ×${drops.length}</button>` : ""}</div>`;
+  }
+  overlay(h);
+}
+
+async function doOpen(n) {
+  const c = curCase;
+  const r = await api("/api/open", { case: c.id, n });
+  if (!r.ok) { toast(r.error, "bad"); return; }
+  S.me.balance = r.balance; renderHeader();
+  const done = () => { resultSheet(r.drops, false); refresh(true); };
+  rollMulti(c, r.drops, done);
+}
+async function doDemo() {
+  const r = await api("/api/demo", { case: curCase.id });
+  if (!r.ok) return toast(r.error, "bad");
+  closeOv();
+  roulette(curCase, r.item, () => resultSheet([r.item], true));
+}
+
+// ---------- pickers ----------
+function picker(title, src, max, onDone, filter) {
+  const work = { ...src };
+  const o = overlay(`<h3>${title}</h3><div id="pk"></div>`);
+  const draw = () => {
+    const cnt = Object.values(work).reduce((a, b) => a + b, 0);
+    const list = S.inv.filter((x) => !filter || filter(x.id));
+    o.querySelector("#pk").innerHTML = (list.length ? `<div class="grid3">${list.map((x) => {
+      const s = work[x.id] || 0;
+      return `<div data-pk="${x.id}">${itemTile(x.id, { qty: x.q, sel: s > 0 })}${s ? `<div class="c gold" style="font-weight:800;font-size:12px">выбрано ${s}</div>` : ""}</div>`;
+    }).join("")}</div>` : '<div class="empty">В инвентаре нет подходящих предметов</div>') +
+      `<div class="row" style="margin-top:12px"><button class="btn g" id="pkc">Сбросить</button><button class="btn" id="pkd">Готово (${cnt})</button></div>
+      <div class="mut c" style="font-size:12px;margin-top:6px">Нажми на предмет, чтобы добавить его (повторно: ещё штуку, на пределе: убрать)</div>`;
+    o.querySelectorAll("[data-pk]").forEach((e) => (e.onclick = () => {
+      const id = e.dataset.pk, have = S.inv.find((x) => x.id === id).q, cur = work[id] || 0, c2 = Object.values(work).reduce((a, b) => a + b, 0);
+      if (cur >= have || c2 >= max) { delete work[id]; } else work[id] = cur + 1;
+      draw();
+    }));
+    o.querySelector("#pkc").onclick = () => { for (const k in work) delete work[k]; draw(); };
+    o.querySelector("#pkd").onclick = () => { o.remove(); onDone(work); };
+  };
+  draw();
+}
+
+function targetPicker() {
+  const st = stakeValue();
+  if (st <= 0) return toast("Сначала выбери предмет или добавь {star}", "bad");
+  const maxV = (st * CAT.upg.rtp) / CAT.upg.min;
+  const ids = Object.keys(CAT.items).filter((i) => CAT.items[i].v > st && CAT.items[i].v <= maxV)
+    .sort((a, b) => CAT.items[a].v - CAT.items[b].v).slice(0, 60);
+  const o = overlay(`<h3>Выбери цель</h3>${ids.length ? `<div class="grid3">${ids.map((i) => {
+    const ch = Math.min(CAT.upg.max, (st / CAT.items[i].v) * CAT.upg.rtp);
+    return itemTile(i, { act: "pickt", chance: (ch * 100).toFixed(ch < 0.1 ? 1 : 0) + "%" });
+  }).join("")}</div>` : '<div class="empty">Нет подходящих целей. Увеличь ставку</div>'}`);
+}
+
+// ---------- sheets ----------
+function itemSheet(id) {
+  const rec = S.inv.find((x) => x.id === id); if (!rec) return;
+  const it = CAT.items[id], R = RN();
+  const cs = CAT.cases.find((c) => c.id === it.c);
+  overlay(`<div class="c r-${it.r}"><img class="rbig" style="width:50%" src="${it.img}" alt="">
+    <div style="font-size:19px;font-weight:900">${esc(it.n)}</div>
+    <div class="mut" style="font-size:12px;margin:6px 0">Из кейса «${esc(cs ? cs.name : "")}» · у тебя ×${rec.q}</div>
+    <div class="big-n gold" style="margin-bottom:12px">${price(it.v)}</div></div>
+    <div class="row"><button class="btn ok" data-act="sell1" data-id="${id}">Продать 1</button>${rec.q > 1 ? `<button class="btn ok" data-act="sella" data-id="${id}">Все ×${rec.q}</button>` : ""}</div>
+    <div class="row" style="margin-top:8px"><button class="btn g" data-act="toup" data-id="${id}"><img class='ic' src='/assets/icons/upload.png' alt=''> В апгрейд</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn gd" data-act="nftsheet" data-id="${id}">${ic("gift")} Вывести на аккаунт</button></div>`);
+}
+
+// ---------- вывод NFT ----------
+const swatch = (c) => `background:radial-gradient(circle at 50% 40%,${c && c[0] || "#556"},${c && c[1] || "#223"})`;
+// Карточка NFT: цвета фона подарка и его настоящая модель (анимация из стикера). Если модель не скачалась, показываем картинку предмета.
+const nftArt = (g, it, px) => `<span class="nftsw" style="${swatch(g.colors)};width:${px}px;height:${px}px;border-radius:14px;flex:0 0 auto;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)">${
+  g.anim ? `<canvas class="nftcv" data-lot="${esc(g.anim)}" width="${Math.round(px * 2)}" height="${Math.round(px * 2)}" style="width:100%;height:100%"></canvas>` : `<img src="${it.img}" style="width:82%" alt="">`}</span>`;
+async function hydrateNft(root, maxLive) {
+  const list = [...root.querySelectorAll("canvas.nftcv:not([data-h])")];
+  let live = 0;
+  for (const cv of list) {
+    cv.dataset.h = "1";
+    const url = cv.dataset.lot;
+    try {
+      if (!LOT[url]) LOT[url] = await (await fetch(url)).json();
+      if (!cv.isConnected) continue;
+      if (window.lottie && live < (maxLive || 4)) { live++; cv._anim = mkAnim(cv, LOT[url], true); cv._vis = true; WEB.add(cv); }
+      else if (window.MiniLottie) { const ml = new MiniLottie(LOT[url], cv); ml.render(Math.floor(ml.ip + (ml.op - ml.ip) * 0.4)); }
+    } catch (e) { console.warn("nft model", url, e); }
+    await idle(30);
+  }
+}
+async function nftSheet(id) {
+  const it = CAT.items[id];
+  const o = overlay(`<h3>Вывод NFT: ${esc(it.n)}</h3><div class="empty">Смотрим, что есть в наличии…</div>`);
+  const r = await api("/api/nft_stock", { item: id });
+  const sh = o.querySelector(".sheet");
+  if (!r.ok) { sh.innerHTML = `<div class="grab"></div><h3>Вывод NFT</h3><div class="empty">${esc(r.error || "Ошибка")}</div>`; return; }
+  const head = `<div class="grab"></div><button class="xclose" data-act="closeov">✕</button><h3>Вывод NFT: ${esc(it.n)}</h3><div class="c"><img class="rbig" style="width:42%;max-width:150px" src="${it.img}" alt=""></div>`;
+  if (!r.enabled) { sh.innerHTML = head + `<div class="empty">Автовывод NFT пока не подключён. Предмет остаётся у тебя в инвентаре.</div>`; return; }
+  const un = r.username ? `<div class="mut c" style="font-size:12px;margin-bottom:8px">Отправим на @${esc(r.username)}</div>` : `<div class="mut c" style="font-size:12px;margin-bottom:8px;color:#ff7a7a">Нужен @username во Flashgram. Задай его и напиши боту /start.</div>`;
+  if (!r.stock.length) {
+    sh.innerHTML = head + un + `<div class="panel c"><b>Сейчас нет в наличии</b><div class="mut" style="font-size:13px;margin:6px 0 10px">Подождите, пока он появится. Встань в очередь, и NFT отправится сам, как только он будет на аккаунте. В очереди сейчас: ${r.queue}.</div>
+      <button class="btn" style="width:100%" data-act="nftgo" data-id="${id}" data-g="">Встать в очередь</button></div>`;
+    try { animateOv(o); } catch (x) {}
+    return;
+  }
+  sh.innerHTML = head + un + `<div class="mut c" style="font-size:13px;margin-bottom:8px">В наличии ${r.stock.length}. Выбери, какой хочешь получить, он уйдёт сразу:</div>` +
+    r.stock.map((g) => `<button class="lb nftrow" style="width:100%;box-sizing:border-box" data-act="nftgo" data-id="${id}" data-g="${esc(g.id)}">${nftArt(g, it, 64)}
+      <div style="flex:1;text-align:left"><b>${esc(g.title)} #${g.num}</b><div class="mini">${esc(g.model || "—")} · ${esc(g.backdrop || "—")}${g.symbol ? " · " + esc(g.symbol) : ""}</div></div><b>Выбрать</b></button>`).join("");
+  try { animateOv(o); } catch (x) {}
+  window._nftStock = r.stock; hydrateNft(sh, 4);
+}
+function nftDone(id, queued, g) {
+  const it = CAT.items[id], left = (S.inv.find((x) => x.id === id) || {}).q || 0;
+  return overlay(`<button class="xclose" data-act="closeov">✕</button><div class="c" style="padding:6px 0">${g && g.anim ? `<div style="display:flex;justify-content:center">${nftArt(g, it, 150)}</div>` : `<img class="rbig" style="width:46%;max-width:170px" src="${it.img}" alt="">`}
+    <div style="font-size:21px;font-weight:900;margin-top:8px">${queued ? "Ты в очереди" : "Успешный вывод!"}</div>
+    <div class="mut" style="font-size:13px;margin:6px 0 14px">${queued ? "Подождите, пока NFT появится в наличии. Он отправится автоматически." : esc(it.n) + " отправлен на твой аккаунт."}</div>
+    <button class="btn" style="width:100%" data-act="closeov">Готово</button>
+    ${left > 0 ? `<button class="btn g" style="width:100%;margin-top:8px" data-act="nftsheet" data-id="${id}">Вывести ещё (осталось ${left})</button>` : ""}</div>`);
+}
+
+
+function topupSheet() {
+  overlay(`<h3>Пополнить <img class='ic' src='/assets/icons/star.png' alt=''></h3><div class="mut c" style="font-size:13px;margin:-6px 0 12px">Оплата Flashgram Stars. Нажми на пакет: бот пришлёт счёт в чат, оплати его и <img class='ic' src='/assets/icons/star.png' alt=''> придут на баланс.</div>
+    <div class="grid3">${CAT.packs.map((p) => `<button class="pack" data-act="buy" data-n="${p}">${price(p)}<small>за ${fmt(p)} Flashgram Stars</small></button>`).join("")}</div>`);
+}
+
+function promoSheet() {
+  overlay(`<h3>Промокод</h3><input type="text" id="pcode" placeholder="Например FLASH50" autocapitalize="characters" autocomplete="off">
+    <button class="btn" style="width:100%;margin-top:10px" data-act="promogo">Активировать</button>
+    <div class="mut c" style="font-size:12px;margin-top:8px">Тестовые коды: FLASH50, WELCOME, TEST1000</div>`);
+}
+
+function menuSheet() {
+  overlay(`<h3>Меню</h3>
+    <button class="btn g" style="width:100%;margin-bottom:8px" data-act="tab" data-t="profile"><img class='ic' src='/assets/icons/user.png' alt=''> Профиль и инвентарь</button>
+    <button class="btn g" style="width:100%;margin-bottom:8px" data-act="topup"><img class='ic' src='/assets/icons/star.png' alt=''> Пополнить баланс</button>
+    <button class="btn g" style="width:100%;margin-bottom:8px" data-act="wlist"><img class='ic' src='/assets/icons/upload.png' alt=''> История выводов</button>
+    ${S.admin ? `<button class="btn" style="width:100%;margin-bottom:8px" data-act="admin"><img class='ic' src='/assets/icons/tools.png' alt=''> Админ-панель</button>` : ""}
+    <div class="mut c" style="font-size:12px">Flash Battle</div>`);
+}
+
+async function wlist() {
+  const r = await api("/api/withdrawals");
+  const st = { pending: "<img class='ic' src='/assets/icons/clock.png' alt=''> в обработке", ok: "<img class='ic' src='/assets/icons/check.png' alt=''> выведено", fail: "<img class='ic' src='/assets/icons/cross.png' alt=''> ошибка, возвращено" };
+  const nr = await api("/api/nft_my");
+  const ns = { queued: "в очереди", sending: "отправляем", done: "отправлен", fail: "ошибка, вернули", cancel: "отменён", review: "проверяется админом" };
+  const nfts = (nr.list || []).map((w) => `<div class="lb"><div style="flex:1"><b>NFT #${w.id} · ${esc((CAT.items[w.item] || {}).n || w.item)}</b><div class="mut" style="font-size:12px">${ns[w.status] || w.status}${w.status === "queued" ? " · место " + (w.pos || "?") : ""}${w.gift ? " · " + esc(w.gift) : ""}${w.status === "fail" && w.note ? " · " + esc(w.note.slice(0, 80)) : ""}</div></div>${w.status === "queued" ? `<button class="btn g sm" data-act="nftcancel" data-id="${w.id}">Отмена</button>` : ""}</div>`).join("");
+  overlay(`<h3>Мои выводы</h3>${nfts}${r.list && r.list.length ? r.list.map((w) => `<div class="lb"><div style="flex:1"><b>Вывод #${w.id}</b><div class="mut" style="font-size:12px">${st[w.status] || w.status}</div></div><b>${price(w.stars)}</b></div>`).join("") : '<div class="empty">Выводов пока нет</div>'}`);
+}
+
+// ---------- admin ----------
+const ic = (n) => `<img class='ic' src='/assets/icons/${n}.png' alt=''>`;
+let ADM = { tab: "stats", target: 0, gifts: [], mode: "new" };
+const ADM_TABS = [["stats", "chart", "Обзор"], ["players", "user", "Игроки"], ["wd", "upload", "Выводы"], ["nft", "gift", "NFT"], ["gifts", "gift", "Подарки"], ["pay", "wallet", "Платежи"], ["promo", "ticket", "Промокоды"], ["set", "tools", "Настройки"], ["ban", "cross", "Баны"], ["more", "sparkle", "Рассылка"]];
+const SET_META = {
+  UPGRADE_RTP: ["Коэффициент апгрейда", "шанс = ставка ÷ цена цели × коэф. (0.3–1.5)"],
+  UPGRADE_MAX: ["Максимальный шанс", "потолок шанса в апгрейде (0.1–0.95)"],
+  UPGRADE_MIN: ["Минимальный шанс", "ниже этого апгрейд запрещён (0–0.5)"],
+  GOLD_HOLE_P: ["Золотая лунка", "как часто появляется «?» (0–1)"],
+  CASE_RTP: ["Возврат кейсов", "0.7 = игроку в среднем возвращается 70% (0.2–1)"],
+  CASE_MIN_K: ["Редкость дорогих", "чем больше, тем реже дорогие предметы (0–4)"],
+  BONUS_BASE: ["Бонус: база, ⭐", "ежедневный бонус за 1-й день"],
+  BONUS_STEP: ["Бонус: шаг, ⭐", "прибавка за каждый день серии"],
+  REF_BONUS: ["За друга, ⭐", "награда за приглашённого"],
+  START_BALANCE: ["Стартовый баланс, ⭐", "сколько получает новый игрок"],
+};
+
+async function adminPage() {
+  closeOv();
+  openPage(`<div class="admh"><span class="admlogo">${ic("tools")}</span><div><b>Админ-панель</b><small>Flash Battle · управление</small></div></div>
+    <div class="tabs" id="admtabs"></div><div id="admbody"></div>`);
+  admTab(ADM.tab || "stats");
+}
+async function admCall(body) {
+  const r = await api("/api/admin", body);
+  if (!r.ok) toast(r.error || "Ошибка", "bad");
+  return r;
+}
+async function admTab(t) {
+  ADM.tab = t;
+  const tabs = $("#admtabs"); if (!tabs) return;
+  tabs.innerHTML = ADM_TABS.map(([k, i, n]) => `<button class="tab ${k === t ? "on" : ""}" data-act="admtab" data-t="${k}">${ic(i)} ${n}</button>`).join("");
+  const box = $("#admbody");
+  box.innerHTML = '<div class="empty">Загрузка…</div>';
+  const f = { stats: admStats, players: admPlayers, wd: admWd, nft: admNft, gifts: admGifts, pay: admPay, promo: admPromo, set: admSettings, ban: admBans, more: admMore }[t];
+  if (f) await f(box);
+}
+const stat = (icon, label, val, sub) => `<div class="stat">${ic(icon)}<div><b>${val}</b><small>${label}${sub ? ` · ${sub}` : ""}</small></div></div>`;
+const dayNames = () => { const n = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"], o = []; for (let i = 6; i >= 0; i--) o.push(n[new Date(Date.now() - i * 864e5).getDay()]); return o; };
+function barsHTML(arr, cls) {
+  const mx = Math.max(1, ...arr);
+  return `<div class="bars ${cls || ""}">${arr.map((v) => `<div style="height:${Math.max(4, (v / mx) * 100)}%"><span>${v ? fmt(v) : ""}</span></div>`).join("")}</div><div class="barl">${dayNames().map((d) => `<span>${d}</span>`).join("")}</div>`;
+}
+
+async function admStats(box) {
+  const [r, p] = await Promise.all([admCall({ action: "stats" }), admCall({ action: "payments" })]);
+  if (!r.ok) { box.innerHTML = ""; return; }
+  const s = r.stats, sr = r.series;
+  const edge = s.upg_stake ? Math.round(((s.upg_stake - s.upg_payout) / s.upg_stake) * 100) : 0;
+  const wr = s.upg_total ? Math.round((s.upg_wins / s.upg_total) * 100) : 0;
+  box.innerHTML = `<div class="statg">
+    ${r.bot_balance ? stat("star", "Баланс бота, ⭐", fmt(r.bot_balance.amount), r.bot_balance.src === "api" ? "из API" : "расчёт") : ""}
+    ${stat("users", "Игроков", fmt(s.users), "+" + fmt(s.new_day) + " за 24 ч")}
+    ${stat("star", "Пополнено Flashgram Stars", fmt(s.paid), fmt(s.paid_day) + " за 24 ч")}
+    ${stat("wallet", "Звёзд на балансах", fmt(s.balance))}
+    ${stat("gift", "Открыто кейсов", fmt(s.opened))}
+    ${stat("upload", "Выводов звёзд", fmt(s.wd_ok) + (s.wd_fail ? " (ошибок " + fmt(s.wd_fail) + ")" : ""))}
+    ${stat("star", "Выведено всего, ⭐", fmt(s.wd_sum))}
+    ${stat("upload", "Апгрейдов", fmt(s.upg_total), "побед " + wr + "%")}
+    ${stat("trophy", "Подарков в каталоге", fmt(r.gifts))}</div>
+    <h2>Новые игроки<small>7 дней</small></h2><div class="panel">${barsHTML(sr.users)}</div>
+    <h2>Пополнения ⭐<small>7 дней</small></h2><div class="panel">${barsHTML(sr.paid, "g")}</div>
+    <h2>Апгрейд<small>всего</small></h2><div class="kv"><div><small>Поставлено</small><b>${price(s.upg_stake)}</b></div><div><small>Выплачено</small><b>${price(s.upg_payout)}</b></div>
+      <div><small>Доход проекта</small><b>${edge}%</b></div><div><small>Заблокировано</small><b>${fmt(s.banned)}</b></div></div>
+    <h2>Богатейшие</h2>${(r.top || []).map((u, i) => `<div class="lb"><span class="pos">${i + 1}</span><span class="pav">${esc((u.name || "?")[0].toUpperCase())}</span><div style="flex:1"><b>${esc((u.name || "Игрок").slice(0, 20))}</b><div class="mini">ID ${u.id}</div></div><b>${price(u.balance)}</b></div>`).join("") || '<div class="empty">Пока никого</div>'}
+    <h2>Последние пополнения</h2>${((p && p.list) || []).slice(0, 8).map((x) => `<div class="lb"><div style="flex:1"><b>${esc((x.name || "Игрок").slice(0, 20))}</b><div class="mini">ID ${x.uid} · ${new Date(x.ts * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div></div><b class="gold">+${fmt(x.stars)} ${star}</b></div>`).join("") || '<div class="empty">Пополнений пока нет</div>'}`;
+}
+
+async function admPlayers(box, q) {
+  const top = ADM.mode === "top" && !q;
+  const r = top ? await admCall({ action: "top_players" }) : await admCall({ action: "players", q: q || "" });
+  const list = (r.list || []).map((p) => `<button class="lb adm-pl" data-act="admplayer" data-id="${p.id}"><span class="pav">${esc((p.name || "?")[0].toUpperCase())}</span>
+    <div style="flex:1;text-align:left"><b>${esc((p.name || "Игрок").slice(0, 22))}</b><div class="mini">ID ${p.id} · кейсов ${fmt(p.opened)}</div></div><b>${price(p.balance)}</b></button>`).join("");
+  box.innerHTML = `<div class="row"><input type="text" id="admq" placeholder="ID или имя игрока" value="${esc(q || "")}"><button class="btn sm" style="flex:0 0 auto" data-act="admsearch">Найти</button></div>
+    <div class="tabs" style="margin-top:2px"><button class="tab ${top ? "" : "on"}" data-act="admplmode" data-m="new">Новые</button><button class="tab ${top ? "on" : ""}" data-act="admplmode" data-m="top">Богатые</button></div>
+    ${list || '<div class="empty">Никого не нашли</div>'}`;
+}
+
+async function admPlayerSheet(id, name) {
+  ADM.target = id;
+  const [ir] = await Promise.all([admCall({ action: "player_info", target: id })]);
+  const inf = ir.ok ? ir.info : null;
+  const itemOpts = Object.entries(CAT.items).sort((a, b) => a[1].v - b[1].v).map(([i, it]) => `<option value="${i}">${esc(it.n)} · ${it.v} зв.</option>`).join("");
+  const caseOpts = CAT.cases.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  const giftOpts = ADM.gifts.map((g) => `<option value="${esc(g.gift_id)}">${esc(g.title || "Подарок")} · ${g.stars} зв.</option>`).join("");
+  overlay(`<div class="grab"></div><h3>${esc(name || "Игрок")} <small class="mut">ID ${id}</small></h3><div class="adm">
+    ${inf ? `<div class="kv"><div><small>Баланс</small><b>${price(inf.balance)}</b></div><div><small>Инвентарь</small><b>${price(inf.inv_value)}</b></div>
+      <div><small>Пополнил</small><b>${price(inf.paid)}</b></div><div><small>Кейсов / друзей</small><b>${fmt(inf.opened)} / ${fmt(inf.refs)}</b></div>
+      <div><small>Апгрейдов</small><b>${inf.upg.n} (побед ${inf.upg.wins})</b></div><div><small>В игре с</small><b>${new Date(inf.joined * 1000).toLocaleDateString("ru-RU")}</b></div></div>
+      <div class="row" style="margin-top:8px">${inf.banned ? `<button class="btn ok sm" data-act="admunban" data-id="${id}">Разблокировать</button>` : `<button class="btn bad sm" data-act="admban" data-id="${id}">Заблокировать</button>`}</div>` : ""}
+    <h4>Баланс</h4>
+    <div class="row"><button class="btn g sm" data-act="admdo" data-a="add" data-amount="100">+100</button><button class="btn g sm" data-act="admdo" data-a="add" data-amount="1000">+1 000</button><button class="btn g sm" data-act="admdo" data-a="add" data-amount="10000">+10 000</button></div>
+    <div class="row"><input type="number" id="admset" placeholder="Задать баланс"><button class="btn g sm" style="flex:0 0 auto" data-act="admsetbal">Задать</button></div>
+    <h4>Предмет</h4><select id="admitem">${itemOpts}</select>
+    <div class="row" style="margin-top:6px"><input type="number" id="admqty" value="1" min="1" max="99"><button class="btn g sm" style="flex:0 0 auto" data-act="admgiveitem">Выдать</button></div>
+    <select id="admcase" style="margin-top:8px">${caseOpts}</select>
+    <div class="row" style="margin-top:6px"><button class="btn g sm" data-act="admgivecase">Весь кейс</button><button class="btn bad sm" data-act="admdo" data-a="clear_inv">${ic("trash")} Очистить инвентарь</button></div>
+    <h4>Таймеры</h4><button class="btn g sm" style="width:100%" data-act="admdo" data-a="reset">Сбросить бесплатные кейсы и бонус</button></div>`);
+}
+
+async function admNft(box) {
+  const r = await admCall({ action: "nft_status" });
+  if (!r.ok) { box.innerHTML = ""; return; }
+  const st = r.status || {};
+  const row = (w, extra) => `<div class="lb"><div style="flex:1"><b>#${w.id} · ${esc((w.name || "Игрок").slice(0, 18))} (${w.uid})${w.username ? " @" + esc(w.username) : ""}</b><div class="mini">${esc((CAT.items[w.item] || {}).n || w.item)} · ${fdate(w.ts)}${w.note ? " · " + esc(w.note.slice(0, 80)) : ""}</div></div>${extra || ""}</div>`;
+  box.innerHTML = `<div class="panel"><h4>Аккаунт Gift Battle</h4>
+    <div class="mut" style="font-size:13px">${st.authorized ? "Подключён: " + esc(st.me || "") : "Не подключён"}<br>Сервер: ${esc(st.server || "—")}${st.error ? `<br><span style="color:#ff7a7a">${esc(st.error)}</span>` : ""}<br>На складе: ${st.stock_total ?? 0}${st.stock_age != null ? " (обновлено " + st.stock_age + " с назад)" : ""}</div>
+    <div class="row" style="margin-top:8px"><button class="btn g sm" data-act="admnftstock">Показать склад</button><button class="btn sm" data-act="admnftrun">Обработать очередь</button></div>
+    <div id="nftstock" style="margin-top:8px"></div></div>
+    <h2>Очередь<small>${r.queue.length}</small></h2>${r.queue.map((w) => row(w, `<button class="btn g sm" data-act="admnftcancel" data-id="${w.id}">Отменить</button>`)).join("") || '<div class="empty">Очередь пуста</div>'}
+    ${r.review.length ? `<h2>Нужна проверка<small>бот перезапускался во время перевода</small></h2>` + r.review.map((w) => row(w, `<button class="btn ok sm" data-act="admnftres" data-id="${w.id}" data-d="1">Выдан</button><button class="btn bad sm" data-act="admnftres" data-id="${w.id}" data-d="0">Вернуть</button>`)).join("") : ""}
+    <h2>Последние заявки</h2>${r.recent.map((w) => row(w, `<span class="tag">${esc(w.status)}</span>`)).join("") || '<div class="empty">Заявок нет</div>'}`;
+}
+
+async function admWd(box) {
+  const r = await admCall({ action: "wd_list" });
+  if (!r.ok) { box.innerHTML = ""; return; }
+  const st = { pending: ["в ожидании", "clock"], ok: ["выведено", "check"], fail: ["ошибка", "cross"] };
+  box.innerHTML = `<div class="panel"><h4>Проверка метода withdrawStarBalance</h4>
+    <div class="mut" style="font-size:12px;margin-bottom:8px">Вызывает метод напрямую (баланс игроков не трогается) и показывает ответ API. Если метод сработает, звёзды реально уйдут. Минимум ${fmt(r.min)} ⭐.</div>
+    <div class="row"><input type="number" id="wdtn" value="${r.min}" min="${r.min}"><button class="btn gd sm" style="flex:0 0 auto" data-act="admwdtest">Тест вывода</button></div>
+    <button class="btn g sm" style="width:100%;margin-top:6px" data-act="admbalchk">Проверить баланс бота (getMyStarBalance)</button>
+    <pre id="wdraw" class="mut" style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:8px 0 0"></pre></div>
+    <h2>Выводы игроков</h2>` + ((r.list || []).length ? r.list.map((w) => {
+    const [sn, si] = st[w.status] || [w.status, "clock"];
+    return `<div class="panel wdc"><div class="row" style="align-items:center;gap:10px">
+      <div style="flex:1"><b>#${w.id} · ${w.uid ? esc((w.name || "Игрок").slice(0, 20)) + " (" + w.uid + ")" : "админ-тест"}</b><div class="mut" style="font-size:12px">${fdate(w.ts)}</div></div>
+      <b class="gold">${fmt(w.stars)} ${star}</b><span class="tag st-${w.status}">${ic(si)} ${sn}</span></div>
+      ${w.resp ? `<div class="mut" style="font-size:12px;margin-top:6px;word-break:break-all">${esc(w.resp)}</div>` : ""}</div>`;
+  }).join("") : '<div class="empty">Выводов пока нет</div>');
+}
+
+const fdate = (t) => new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+async function admPay(box) {
+  const r = await admCall({ action: "payments_full" });
+  if (!r.ok) { box.innerHTML = '<div class="empty">Ошибка</div>'; return; }
+  const row = (n, id, sub, val, cls) => `<div class="lb"><span class="pav">${esc((n || "?")[0].toUpperCase())}</span><div style="flex:1"><b>${esc((n || "Игрок").slice(0, 20))}</b><div class="mini">ID ${id} · ${sub}</div></div><b class="${cls || ""}">${val}</b></div>`;
+  box.innerHTML = `<div class="kv"><div><small>Всего пополнено</small><b>${price(r.paid_total)}</b></div><div><small>Транзакций</small><b>${fmt(r.paid_count)}</b></div></div>
+    <h2>Кто сколько купил</h2>${r.by_user.map((u) => row(u.name, u.uid, `${u.n} шт · ${fdate(u.last)}`, price(u.total), "gold")).join("") || '<div class="empty">Пока пусто</div>'}
+    <h2>Все транзакции</h2>${r.recent.map((x) => row(x.name, x.uid, fdate(x.ts), "+" + fmt(x.stars) + " " + star, "gold")).join("") || '<div class="empty">Пополнений нет</div>'}`;
+}
+
+async function admGifts(box) {
+  const r = await admCall({ action: "gifts" });
+  const gr = await admCall({ action: "grules" });
+  ADM.rules = (gr && gr.rules) || [];
+  ADM.gifts = r.list || [];
+  ADM.anim = r.anim || 0;
+  const thumb = (g) => {      // картинка подарка, чтобы узнать его в списке (сервер названий не отдаёт)
+    const u = (g.lot && POSTER[g.lot]) || (g.vid && POSTER[g.vid]) || g.pic || "";
+    return u ? `<img src="${u}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;background:#10131d;flex:0 0 auto">` : ic("gift");
+  };
+  const rows = ADM.gifts.map((g) => `<div class="lb" style="${g.active ? "" : "opacity:.5"}">${thumb(g)}<div style="flex:1"><b>${esc(g.title || "Подарок")}</b><div class="mini">ID ${esc(g.gift_id)}${g.active ? "" : " · скрыт"}${g.bad ? " · ⚠️ нереальная цена, в игре не участвует" : ""}</div></div><b>${g.bad ? "⚠️" : price(g.stars)}</b><button class="ib" style="width:34px;height:34px" data-act="admgedit" data-id="${esc(g.gift_id)}">✏️</button><button class="ib" style="width:34px;height:34px" data-act="admgact" data-id="${esc(g.gift_id)}" data-on="${g.active ? 0 : 1}">${g.active ? "🙈" : "👁"}</button><button class="ib" style="width:34px;height:34px" data-act="admgdel" data-id="${esc(g.gift_id)}">${ic("trash")}</button></div>`).join("");
+  const hitsTxt = (x) => x.hits.length ? "Найдено: " + x.hits.map((h) => esc(h.title)).join(", ") : "⚠️ Не найдено: сверь слова с названиями подарков ниже";
+  const rulesPanel = `<div class="panel" style="margin-bottom:10px"><b>Правила подарков</b> <span class="mini">· переименовать, поставить цену или скрыть</span>
+     ${(ADM.rules || []).map((x) => `<div class="lb"><div style="flex:1"><b>${x.hide ? "🚫 Скрыть" : esc(x.name || "(название без изменений)")}${x.stars ? " · " + price(x.stars) : ""}</b><div class="mini">Слова: ${esc([...x.match, ...(x.ids || []).map((i) => "ID " + i)].join(", "))}</div><div class="mini">${hitsTxt(x)}</div></div><button class="ib" style="width:34px;height:34px" data-act="admgrdel" data-i="${x.i}">${ic("trash")}</button></div>`).join("") || '<div class="empty">Правил нет</div>'}
+     <div class="row" style="margin:8px 0"><input type="text" id="grw" placeholder="Слова из названия или ID подарка, через запятую"><input type="text" id="grn" placeholder="Новое название"></div>
+     <div class="row"><input type="number" id="grs" placeholder="Цена, зв."><label class="mini" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="grh"> скрыть</label><button class="btn g sm" style="flex:0 0 auto" data-act="admgradd">Добавить</button></div></div>`;
+  box.innerHTML = `<div class="panel" style="margin-bottom:10px"><b>Подарки из Flashgram</b> <span class="mini">· анимированных: ${ADM.anim || 0} из ${ADM.gifts.length}</span>
+    <div class="mut" style="font-size:12px;margin:4px 0 10px">Бот запрашивает список подарков через API Flashgram. Сервер названий не отдаёт: узнавай подарок по картинке и называй его кнопкой ✏️ (🙈 скрыть из игры). Из них собирается кейс «Подарки Flashgram» (нужно минимум 3 подарка). Выпавший подарок игрок может вывести: он придёт ему в аккаунт.</div>
+    <button class="btn gd" style="width:100%" data-act="admsync">${ic("sparkle")} Загрузить подарки из Flashgram</button>
+    <button class="btn g" style="width:100%;margin-top:8px" data-act="admgbulk">✏️ Названия и цены списком</button></div>
+    <div class="panel" style="margin-bottom:10px"><b>Добавить вручную</b>
+    <div class="row" style="margin:8px 0"><input type="text" id="admgid" placeholder="ID подарка"><input type="number" id="admgst" placeholder="Цена, зв."></div>
+    <div class="row"><input type="text" id="admgti" placeholder="Название (необязательно)"><button class="btn g sm" style="flex:0 0 auto" data-act="admgadd">Добавить</button></div></div>
+    ${rulesPanel}
+     ${rows || '<div class="empty">Подарков пока нет</div>'}`;
+}
+
+async function admPromo(box) {
+  const r = await admCall({ action: "promos" });
+  const rows = (r.list || []).map((p) => `<div class="lb"><div style="flex:1"><b>${esc(p.code)}</b><div class="mini">+${fmt(p.amount)} ⭐ · активаций ${p.uses}${p.max_uses ? " из " + p.max_uses : " (без лимита)"}</div></div><button class="ib" style="width:34px;height:34px" data-act="admpdel" data-id="${esc(p.code)}">${ic("trash")}</button></div>`).join("");
+  box.innerHTML = `<div class="panel" style="margin-bottom:10px"><b>Новый промокод</b>
+    <div class="row" style="margin:8px 0"><input type="text" id="admpc" placeholder="КОД" style="text-transform:uppercase"><input type="number" id="admpa" placeholder="Сумма, ⭐"></div>
+    <div class="row"><input type="number" id="admpm" placeholder="Лимит (0 = без)"><button class="btn sm" style="flex:0 0 auto" data-act="admpadd">Создать</button></div></div>
+    ${rows || '<div class="empty">Промокодов нет</div>'}`;
+}
+
+async function admSettings(box) {
+  const r = await admCall({ action: "settings" });
+  const s = r.settings || {};
+  box.innerHTML = `<div class="panel">${Object.keys(SET_META).map((k) => `<div class="setr"><div><b>${SET_META[k][0]}</b><small>${SET_META[k][1]}</small></div>
+    <input type="number" step="any" id="set_${k}" value="${s[k]}"><button class="btn sm" data-act="admsetsave" data-k="${k}">OK</button></div>`).join("")}</div>
+    <button class="btn g" style="width:100%;margin-top:10px" data-act="admsetreset">Сбросить к стандартным</button>`;
+}
+
+async function admBans(box) {
+  const r = await admCall({ action: "banned" });
+  const rows = (r.list || []).map((b) => `<div class="lb"><span class="pav">${esc((b.name || "?")[0].toUpperCase())}</span><div style="flex:1"><b>${esc(b.name || "Игрок")}</b><div class="mini">ID ${b.uid}${b.reason ? " · " + esc(b.reason) : ""}</div></div><button class="btn ok sm" data-act="admunban" data-id="${b.uid}" style="flex:none">Снять</button></div>`).join("");
+  box.innerHTML = `<div class="panel" style="margin-bottom:10px"><b>Заблокировать игрока</b>
+    <div class="row" style="margin:8px 0"><input type="number" id="admbid" placeholder="ID игрока"><input type="text" id="admbr" placeholder="Причина"></div>
+    <button class="btn bad" style="width:100%" data-act="admbanid">Заблокировать</button></div>${rows || '<div class="empty">Заблокированных нет</div>'}`;
+}
+
+async function admMore(box) {
+  box.innerHTML = `<div class="panel adm"><h4 style="margin-top:0">Раздача всем игрокам</h4>
+    <div class="row"><input type="number" id="admga" placeholder="⭐ каждому" value="50"><button class="btn gd sm" style="flex:0 0 auto" data-act="admgiveall">Раздать</button></div>
+    <h4>Конкурс</h4>
+    <div class="row"><input type="text" id="admct" placeholder="Название" value="Новый конкурс"><input type="number" id="admcp" value="100"></div>
+    <div class="row" style="margin-top:6px"><input type="number" id="admch" value="1" step="any" placeholder="Часов"><button class="btn g sm" data-act="admcontest">Создать</button><button class="btn g sm" data-act="admlist">Завершить текущие</button></div>
+    <h4>Рассылка всем игрокам</h4><textarea id="admbc" rows="3" placeholder="Текст сообщения (до 500 символов)"></textarea>
+    <button class="btn" style="width:100%;margin-top:6px" data-act="admbc">Отправить</button></div>`;
+}
+
+async function admRefreshCat() { const c = await api("/api/catalog"); if (c.cases) { CAT = guardCat(c); applyPosters(); prepLottie().then(() => prepVideo()); } }
+async function adm(body, msg) {
+  const r = await admCall({ ...body, target: ADM.target || undefined });
+  if (!r.ok) return r;
+  toast(msg || "Готово", "ok"); await refresh(true);
+  return r;
+}
+
+// ---------- actions ----------
+const A = {
+  reload: () => location.reload(),
+  tab: (e) => { closeOv(); while (pageStack.length) closePage(); go(e.dataset.t); },
+  menu: () => menuSheet(),
+  back: () => closePage(),
+  closeov: () => closeOv(),
+  topup: () => topupSheet(),
+  promo: () => promoSheet(),
+  fold: (e) => { collapsed[e.dataset.id] = !collapsed[e.dataset.id]; render(true); },
+  case: (e) => casePage(e.dataset.id),
+  nsel: (e) => { curN = +e.dataset.n; renderBuy(); },
+  open: (e) => doOpen(+e.dataset.n || curN),
+  again: () => { closeOv(); doOpen(window._drops ? Object.values(window._drops).reduce((a, b) => a + b, 0) : 1); },
+  demo: () => doDemo(),
+  rskip: () => { window._rskip = true; },
+  item: (e) => itemSheet(e.dataset.id),
+  ifilter: (e) => { invFilter = e.dataset.id; render(true); },
+  bonus: async () => {
+    const r = await api("/api/bonus");
+    if (r.ok) toast(`+${r.gain} {star} · серия ${r.streak} дн.`, "ok"); else toast("Бонус уже получен", "bad");
+    refresh(true);
+  },
+  buy: async (e) => {
+    const r = await api("/api/topup", { stars: +e.dataset.n });
+    if (!r.ok) return toast(r.error, "bad");
+    closeOv(); toast("Счёт отправлен в чат с ботом. Оплати его там {star}", "ok");
+    setTimeout(() => { try { TG && TG.close && TG.close(); } catch (x) {} }, 1400);
+  },
+  promogo: async () => {
+    const r = await api("/api/promo", { code: $("#pcode").value });
+    if (!r.ok) return toast(r.error, "bad");
+    closeOv(); toast(`Промокод: +${r.gain} {star}`, "ok"); refresh(true);
+  },
+  sell1: async (e) => { const r = await api("/api/sell", { item: e.dataset.id, qty: 1 }); closeOv(); toast(`+${fmt(r.gain)} {star} на баланс`, "ok"); refresh(true); },
+  sella: async (e) => { const r = await api("/api/sell", { item: e.dataset.id }); closeOv(); toast(`+${fmt(r.gain)} {star} на баланс`, "ok"); refresh(true); },
+  sellall: async (e) => {
+    const m = e.dataset.id;
+    if (!confirm(m === "dupes" ? "Продать все повторки (по одному оставим)?" : "Продать выбранные предметы за звёзды?")) return;
+    const r = await api("/api/sell_all", { mode: m }); toast(`+${fmt(r.gain)} {star} на баланс`, "ok"); refresh(true);
+  },
+  sellres: async () => {
+    const r = await api("/api/sell_many", { items: window._drops || {} });
+    closeOv(); toast(`+${fmt(r.gain)} {star} на баланс`, "ok"); refresh(true);
+  },
+  wlist: () => { closeOv(); wlist(); },
+  sout: () => {
+    closeOv();
+    const mn = CAT.wd_min || 1000;
+    overlay(`<h3>Вывод звёзд</h3><div class="mut c" style="font-size:13px;margin-bottom:8px">Баланс: ${price(S.me.balance)}. Минимум для вывода: ${price(mn)}.</div>
+      <input type="number" id="soutn" inputmode="numeric" placeholder="Сколько ⭐ вывести, от ${fmt(mn)}" value="${S.me.balance >= mn ? S.me.balance : ""}">
+      <div class="row" style="margin-top:8px"><button class="btn g sm" data-act="soutall">Весь баланс</button></div>
+      <button class="btn" style="width:100%;margin-top:10px" data-act="soutgo">Вывести</button><div id="soutbox" class="mut c" style="margin-top:10px;font-size:13px"></div>`);
+  },
+  soutall: () => { const i = $("#soutn"); if (i) i.value = S.me.balance; },
+  soutgo: async (e) => {
+    const n = parseInt(($("#soutn") || {}).value, 10) || 0;
+    const mn = CAT.wd_min || 1000, b = $("#soutbox");
+    if (n < mn) { b.textContent = `Минимум для вывода: ${fmt(mn)} ⭐`; return; }
+    if (n > S.me.balance) { b.textContent = "Не хватает звёзд на балансе"; return; }
+    if (e && e.dataset.busy) return;
+    if (e) { e.dataset.busy = "1"; e.disabled = true; }
+    b.textContent = "Отправляю запрос…";
+    const r = await api("/api/starwd", { stars: n });
+    closeOv();
+    if (r.ok) toast(`Вывод #${r.id} оформлен: ${fmt(r.stars)} {star}`, "ok");
+    else toast(r.error || "Ошибка вывода", "bad");
+    refresh(true);
+  },
+  toup: (e) => { closeOv(); up = { src: { [e.dataset.id]: 1 }, add: 0, target: null }; go("upgrade"); },
+  upsrc: () => picker("Предметы для апгрейда", up.src, 10, (w) => { up.src = w; up.target = null; render(true); }),
+  uptgt: () => targetPicker(),
+  pickt: (e) => { up.target = e.dataset.id; closeOv(); render(true); },
+  addpct: (e) => { up.add = Math.floor(S.me.balance * +e.dataset.p); render(true); },
+  upgo: async () => {
+    if (spinning) return;
+    if (!up.target) return toast("Выбери цель", "bad");
+    spinning = true;                      // ставим сразу: двойной тап не отправит второй запрос
+    const btn0 = $("#upbtn"); if (btn0) btn0.disabled = true;
+    const r = await api("/api/upgrade", { src: up.src, add: up.add, target: up.target });
+    if (!r || !r.ok) { spinning = false; const b = $("#upbtn"); if (b) b.disabled = false; return toast((r && r.error) || "Ошибка", "bad"); }
+    animPause();                          // пока крутится, живые анимации стоят: нет лагов
+    let done = false;
+    const finish = () => {                // вызывается ровно один раз, даже если анимация сломалась
+      if (done) return; done = true;
+      try {
+        const ring = $("#ring"); if (ring) { ring.classList.remove("spin"); ring.classList.add(r.win ? "fwin" : "flose"); }
+        try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred(r.win ? "success" : "error"); } catch (x) {}
+        const it = CAT.items[r.item || r.target] || CAT.items[r.target];
+        const sm = r.secret ? r.secret.mult : 0;
+        const head = r.secret ? `<img class='ic' src='/assets/icons/sparkle.png' alt=''> Секретный дроп ×${sm} · ${sm >= 1.5 ? "ТОП" : sm >= 0.8 ? "средний" : "слабый"}` : r.win ? "<img class='ic' src='/assets/icons/sparkle.png' alt=''> Успех!" : "<img class='ic' src='/assets/icons/boom.png' alt=''> Не повезло";
+        const body = r.win && r.item ? `<img class="rbig shine" src="${it.img}" alt=""><div style="font-size:19px;font-weight:900">${esc(it.n)}</div><div class="big-n gold">${price(it.v)}</div>`
+          : r.win ? `<div class="big-n gold" style="margin:16px 0">+${fmt(r.secret.bonus)} <img class='ic' src='/assets/icons/star.png' alt=''></div><div class="mut">Секретный дроп выдан звёздами</div>`
+          : `<div class="mut" style="margin:14px 0">Ставка сгорела. Шанс был ${(r.chance * 100).toFixed(2)}%</div>`;
+        closeOv();
+        overlay(`<div class="c r-${r.win && r.item ? it.r : "common"}"><h3 ${r.secret ? 'style="color:#ffc933"' : ""}>${head}</h3>${body}</div>
+          <button class="btn" style="width:100%;margin-top:12px" data-act="closeov">Ок</button>`);
+      } catch (e) { console.warn("upgrade result", e); toast(r.win ? "Успех! Предмет в инвентаре" : "Не повезло", r.win ? "ok" : "bad"); }
+      spinning = false; up = { src: {}, add: 0, target: null };
+      animResume();
+      refresh();
+    };
+    let wait = 0;
+    try {
+      const ring = $("#ring"), ndl = $("#rndl");
+      ring.classList.add("spin");
+      try { TG && TG.HapticFeedback && TG.HapticFeedback.impactOccurred("medium"); } catch (x) {}
+      const ch = r.chance * 100;
+      let angle = r.win ? Math.random() * ch * 3.6 * 0.9 + 3.6 * ch * 0.05 : ch * 3.6 + Math.random() * (360 - ch * 3.6) * 0.9 + 4;
+      if (r.hole) {
+        const h = r.hole, rh = $("#rhole");
+        rh.setAttribute("stroke-dasharray", `${(h.width / 360) * RING_C} ${RING_C}`);
+        rh.setAttribute("transform", `rotate(${90 + h.start} 130 130)`);
+        rh.classList.add("on");
+        ring.style.setProperty("--hc", h.start + h.width / 2); $("#rq").classList.add("on");
+        wait = 900;
+        if (r.secret) angle = h.start + h.width * (0.25 + Math.random() * 0.5);
+        else if (!r.win) for (let k = 0; k < 40 && angle > h.start - 4 && angle < h.start + h.width + 4; k++) angle = ch * 3.6 + Math.random() * (360 - ch * 3.6) * 0.9 + 4;
+      }
+      setTimeout(() => { const n = $("#rndl"); if (n) n.style.transform = `rotate(${360 * 5 + angle}deg)`; }, wait);
+    } catch (e) { console.warn("upgrade anim", e); wait = 0; }
+    setTimeout(finish, 5100 + wait);
+    setTimeout(finish, 9000 + wait);      // страховка: результат покажется в любом случае
+  },
+  crpick: () => picker("Предметы для крафта", cr.src, CAT.craft[1], (w) => { cr.src = w; render(true); }),
+  crclear: () => { cr.src = {}; render(true); },
+  crgo: async () => {
+    const r = await api("/api/craft", { src: cr.src });
+    if (!r.ok) return toast(r.error, "bad");
+    const it = CAT.items[r.item];
+    cr.src = {};
+    overlay(`<div class="c r-${it.r}"><h3><img class='ic' src='/assets/icons/hammer.png' alt=''> Крафт удался!</h3><img class="rbig shine" src="${it.img}" alt=""><div style="font-size:19px;font-weight:900">${esc(it.n)}</div><div class="big-n gold">${price(it.v)}</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn ok" data-act="sell1" data-id="${r.item}">Продать</button><button class="btn g" data-act="closeov">Забрать</button></div>`);
+    refresh();
+  },
+  cjoin: async (e) => {
+    const r = await api("/api/contest_join", { id: +e.dataset.id });
+    if (r.ok) { toast("Ты участвуешь! {sparkle}", "ok"); CONTESTS = await api("/api/contests"); render(true); } else toast("Конкурс уже закончился", "bad");
+  },
+  copyref: () => {
+    const v = S.ref_link;
+    (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Ссылка скопирована", "ok"))
+      .catch(() => { const i = $("#reflink"); i.select(); document.execCommand("copy"); toast("Ссылка скопирована", "ok"); });
+  },
+  shareref: () => {
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(S.ref_link) + "&text=" + encodeURIComponent("Играй во Flash Battle: открывай кейсы и собирай редкое!");
+    try { if (TG && TG.openTelegramLink) return TG.openTelegramLink(url); } catch (x) {}
+    window.open(url, "_blank");
+  },
+  nftsheet: (e) => { closeOv(); nftSheet(e.dataset.id); },
+  nftgo: async (e) => {
+    if (e.dataset.busy) return; e.dataset.busy = 1;
+    const r = await api("/api/nft_wd", { item: e.dataset.id, gift: e.dataset.g || null });
+    if (r.state && r.state.me) { S = r.state; }
+    if (r.ok) { closeOv(); render(true); const gg = (window._nftStock || []).find((x) => x.id === e.dataset.g); const o2 = nftDone(e.dataset.id, !!r.queued, gg); if (o2 && gg) hydrateNft(o2, 1); }
+    else { delete e.dataset.busy; toast(r.error || "Ошибка", "bad"); if (r.stale) { closeOv(); nftSheet(e.dataset.id); } }
+  },
+  nftcancel: async (e) => { const r = await api("/api/nft_cancel", { id: +e.dataset.id }); if (r.state && r.state.me) S = r.state; toast(r.ok ? "Заявка отменена, NFT вернулся" : "Нельзя отменить", r.ok ? "ok" : "bad"); closeOv(); wlist(); render(true); },
+  admnftrun: async () => { const r = await admCall({ action: "nft_run" }); if (r.ok) { toast("Выдано: " + r.sent, "ok"); admTab("nft"); } },
+  admnftcancel: async (e) => { const r = await admCall({ action: "nft_cancel", id: +e.dataset.id }); if (r.ok) admTab("nft"); },
+  admnftres: async (e) => { const r = await admCall({ action: "nft_resolve", id: +e.dataset.id, delivered: e.dataset.d === "1" }); if (r.ok) admTab("nft"); },
+  admnftbind: async (e) => {
+    const sel = e.parentElement.querySelector(".bindsel");
+    const r = await admCall({ action: "nft_bind", gift: e.dataset.g, item: sel.value });
+    if (r.ok) toast("Привязано: " + r.tokens.join(", "), "ok");
+  },
+  admnftstock: async () => {
+    const r = await admCall({ action: "nft_stock" }); const b = $("#nftstock"); if (!b) return;
+    b.innerHTML = r.ok ? (r.stock.length ? r.stock.map((g) => `<div class="lb">${nftArt(g, {img: "/assets/gifts/common.jpg"}, 44)}<div style="flex:1"><b>${esc(g.title)} #${g.num}</b><div class="mini">${esc(g.model || "—")} · ${esc(g.backdrop || "—")} · ${esc(g.symbol || "—")}<br>ID ${esc(String(g.gift_id || "—"))} · ${esc(g.slug || "")}</div>
+      <div class="row" style="margin-top:6px"><select class="bindsel" style="flex:1">${Object.entries(CAT.items).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([i, it]) => `<option value="${i}">${esc(it.n)}</option>`).join("")}</select><button class="btn g sm" style="flex:0 0 auto" data-act="admnftbind" data-g="${esc(g.id)}">Привязать</button></div></div></div>`).join("") : '<div class="empty">На аккаунте нет уникальных подарков</div>') : "";
+    hydrateNft(b, 0);
+  },
+  admin: () => adminPage(),
+  admtab: (e) => admTab(e.dataset.t),
+  admsearch: () => admPlayers($("#admbody"), $("#admq").value),
+  admplmode: (e) => { ADM.mode = e.dataset.m; admPlayers($("#admbody")); },
+  admplayer: (e) => admPlayerSheet(+e.dataset.id, e.querySelector("b").textContent),
+  adm: (e) => adm({ action: e.dataset.a, amount: +e.dataset.amount || 0 }),
+  admdo: (e) => adm({ action: e.dataset.a, amount: +e.dataset.amount || 0 }),
+  admsetbal: () => adm({ action: "set", amount: +$("#admset").value || 0 }),
+  admgiveitem: () => adm({ action: "give", item: $("#admitem").value, qty: +$("#admqty").value || 1 }, "Предмет выдан"),
+  admgivecase: () => adm({ action: "give_case", case: $("#admcase").value }, "Кейс выдан"),
+  admban: async (e) => {
+    const reason = prompt("Причина блокировки (необязательно):") || "";
+    const r = await admCall({ action: "ban", target: +e.dataset.id, reason });
+    if (r.ok) { toast("Игрок заблокирован", "ok"); closeOv(); }
+  },
+  admunban: async (e) => {
+    const r = await admCall({ action: "unban", target: +e.dataset.id });
+    if (r.ok) { toast("Игрок разблокирован", "ok"); closeOv(); if (ADM.tab === "ban") admTab("ban"); }
+  },
+  admbanid: async () => {
+    const id = +$("#admbid").value; if (!id) return toast("Введи ID игрока", "bad");
+    const r = await admCall({ action: "ban", target: id, reason: $("#admbr").value });
+    if (r.ok) { toast("Игрок заблокирован", "ok"); admTab("ban"); }
+  },
+  admpadd: async () => {
+    const r = await admCall({ action: "promo_add", code: $("#admpc").value, amount: +$("#admpa").value || 0, max_uses: +$("#admpm").value || 0 });
+    if (r.ok) { toast("Промокод сохранён", "ok"); admTab("promo"); }
+  },
+  admpdel: async (e) => { if (!confirm("Удалить промокод " + e.dataset.id + "?")) return; const r = await admCall({ action: "promo_del", code: e.dataset.id }); if (r.ok) admTab("promo"); },
+  admsetsave: async (e) => {
+    const k = e.dataset.k, r = await admCall({ action: "settings_set", key: k, value: +$("#set_" + k).value });
+    if (r.ok) { toast("Сохранено", "ok"); await admRefreshCat(); admTab("set"); }
+  },
+  admsetreset: async () => {
+    if (!confirm("Вернуть все настройки к стандартным?")) return;
+    const r = await admCall({ action: "settings_reset" });
+    if (r.ok) { toast("Настройки сброшены", "ok"); await admRefreshCat(); admTab("set"); }
+  },
+  admgiveall: async () => {
+    const n = +$("#admga").value || 0;
+    if (!n || !confirm(`Начислить ${n} ⭐ каждому игроку?`)) return;
+    const r = await admCall({ action: "give_all", amount: n });
+    if (r.ok) { toast(`Начислено ${r.count} игрокам`, "ok"); refresh(true); }
+  },
+  admwdtest: async () => {
+    const n = +$("#wdtn").value || 0;
+    if (!confirm(`Вызвать withdrawStarBalance на ${n} ⭐? Если метод работает, звёзды реально выведутся.`)) return;
+    $("#wdraw").textContent = "Запрос…";
+    const r = await admCall({ action: "wd_test", amount: n });
+    $("#wdraw").textContent = (r.ok ? "РАБОТАЕТ. Ответ API: " : "НЕ РАБОТАЕТ. ") + (r.ok ? r.resp : (r.resp || r.error));
+  },
+  admbalchk: async () => {
+    $("#wdraw").textContent = "Запрос…";
+    const r = await admCall({ action: "bal_check" });
+    $("#wdraw").textContent = r.ok ? "getMyStarBalance → " + r.raw : "Ошибка: " + r.error;
+  },
+  admsync: async () => {
+    toast("Запрашиваю подарки…");
+    const r = await admCall({ action: "gifts_sync" });
+    if (r.ok) { toast(`Загружено подарков: ${r.count}`, "ok"); await admRefreshCat(); admTab("gifts"); }
+  },
+  admgradd: async () => {
+    const r = await admCall({ action: "grule_save", match: $("#grw").value, name: $("#grn").value, stars: +$("#grs").value || 0, hide: $("#grh").checked });
+    if (!r.ok) return toast(r.error || "Ошибка", "bad");
+    toast("Правило сохранено", "ok"); await refresh(true); await admRefreshCat(); admTab("gifts");
+  },
+  admgrdel: async (e) => {
+    const r = await admCall({ action: "grule_del", i: +e.dataset.i });
+    if (r.ok) { toast("Правило удалено", "ok"); await refresh(true); await admRefreshCat(); admTab("gifts"); }
+  },
+  admgact: async (e) => {
+    const r = await admCall({ action: "gift_active", gift_id: e.dataset.id, active: e.dataset.on === "1" });
+    if (r.ok) { toast(e.dataset.on === "1" ? "Подарок снова в игре" : "Подарок скрыт", "ok"); await refresh(true); await admRefreshCat(); admTab("gifts"); }
+  },
+  admgbulk: () => {
+    const txt = ADM.gifts.map((g) => `${g.gift_id} | ${g.title || ""} | ${g.stars}`).join("\n");
+    overlay(`<h3>Названия и цены</h3><div class="mut" style="font-size:12px;margin-bottom:6px">Формат: ID | Название | Цена. Меняй названия и цены, остальное не трогай.</div>
+      <textarea id="gbt" rows="14" style="width:100%;font-size:12px">${esc(txt)}</textarea>
+      <button class="btn gd" style="width:100%;margin-top:10px" data-act="admgbsave">Сохранить всё</button>`);
+  },
+  admgbsave: async () => {
+    const r = await admCall({ action: "gifts_bulk", text: $("#gbt").value });
+    if (!r.ok) return toast(r.error || "Ошибка", "bad");
+    closeOv(); toast(`Обновлено подарков: ${r.count}`, "ok"); await refresh(true); admRefreshCat(); admTab("gifts");
+  },
+  admgedit: (e) => {
+    const g = ADM.gifts.find((x) => String(x.gift_id) === e.dataset.id); if (!g) return;
+    overlay(`<h3>Подарок</h3><div class="mut" style="font-size:12px;margin-bottom:8px">ID ${esc(g.gift_id)}</div>
+      <input type="text" id="gen" value="${esc(g.title || "")}" placeholder="Название"><input type="number" id="ges" value="${g.stars}" placeholder="Цена, зв.">
+      <button class="btn gd" style="width:100%;margin-top:10px" data-act="admgsave" data-id="${esc(g.gift_id)}">Сохранить</button>`);
+  },
+  admgsave: async (e) => {
+    const r = await admCall({ action: "gift_edit", gift_id: e.dataset.id, title: $("#gen").value, stars: +$("#ges").value });
+    if (!r.ok) return toast(r.error || "Ошибка", "bad");
+    closeOv(); toast("Сохранено", "ok"); await refresh(true); admRefreshCat(); admTab("gifts");
+  },
+  admgadd: async () => {
+    const r = await admCall({ action: "gift_add", gift_id: $("#admgid").value, stars: +$("#admgst").value || 0, title: $("#admgti").value });
+    if (r.ok) { toast("Подарок добавлен", "ok"); await admRefreshCat(); admTab("gifts"); }
+  },
+  admgdel: async (e) => {
+    const r = await admCall({ action: "gift_del", gift_id: e.dataset.id });
+    if (r.ok) { await admRefreshCat(); admTab("gifts"); }
+  },
+  admcontest: () => adm({ action: "contest_add", title: $("#admct").value, prize: +$("#admcp").value || 100, hours: +$("#admch").value || 1 }, "Конкурс создан"),
+  admlist: async () => {
+    const r = await api("/api/contests");
+    for (const c of r.list) await api("/api/admin", { action: "contest_draw", id: c.id });
+    toast("Конкурсы завершены, победители выбраны", "ok"); refresh(true);
+  },
+  admbc: async () => {
+    const t = $("#admbc").value.trim(); if (!t) return toast("Введи текст", "bad");
+    if (!confirm("Отправить сообщение всем игрокам?")) return;
+    const r = await admCall({ action: "broadcast", text: t });
+    if (r.ok) toast(`Отправлено: ${r.sent}`, "ok");
+  },
+};
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el || !el.dataset.act) return;
+  const f = A[el.dataset.act];
+  if (f) { ev.preventDefault(); f(el); }
+});
+
+// ---------- start ----------
+(async function init() {
+  if (!AUTH.u || !AUTH.s) {
+    $("#main").innerHTML = '<div class="empty">Открой игру через кнопку «Играть» в боте</div>';
+    return;
+  }
+  $("#main").innerHTML = '<div class="empty">Загрузка…</div>';
+  const [c, s] = await Promise.all([api("/api/catalog"), api("/api/state")]);
+  if (!c.cases || !s.me) {
+    $("#main").innerHTML = `<div class="empty">${esc((c && c.error) || (s && s.error) || "Не удалось загрузить")}<br><br><button class="btn" data-act="reload">Повторить</button></div>`;
+    return;
+  }
+  CAT = guardCat(c); S = s;
+  render();                 // экран сразу, без заставки и предзагрузки
+  scanImgs();
+  setTimeout(() => { prepLottie().then(() => prepVideo()).catch((e) => console.warn("prep", e)); }, 800);   // анимации подтягиваются тихо в фоне
+  setInterval(pollFeed, 20000);
+  setInterval(() => { if (!document.hidden && !spinning && !SPIN && !pageStack.length && !document.querySelector(".ov")) refresh(true); }, 45000);
+})();
+</script>
+</body>
+</html>
